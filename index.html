@@ -6432,6 +6432,23 @@
       syncAll();
       switchTab('daily');
     });
+  <!-- ==================== FIREBASE ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDEoPDcjhYelacaQc9z6so2n0SMnQ0q8cY",
+      authDomain: "ai-my-47388.firebaseapp.com",
+      projectId: "ai-my-47388",
+      storageBucket: "ai-my-47388.firebasestorage.app",
+      messagingSenderId: "599017237305",
+      appId: "1:599017237305:web:b93dd9d2009659e77a96e8"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    window.firebaseApp = app;
+    console.log("Firebase connected:", app.options.projectId);
   </script>
 </body>
 </html>
