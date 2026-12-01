@@ -1,0 +1,2763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RESPAWN GAMING LOUNGE SALES</title>
+
+  <!-- Fonts: Inter + Orbitron -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Orbitron', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            void: {
+              950: '#050814',
+              900: '#0b1124',
+              850: '#101830',
+              800: '#16203d',
+            },
+            neon: {
+              cyan: '#06b6d4',
+              purple: '#a855f7',
+              pink: '#ec4899',
+              green: '#22c55e',
+              gold: '#eab308',
+              red: '#ef4444',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Firebase App & Cloud Firestore CDN (Compat SDK for standalone HTML hosting) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <!-- Early Logo Image Handlers (Defined in <head> BEFORE <body> renders to prevent any ReferenceError) -->
+  <script>
+    function handleLogoImageError(imgEl) {
+      try {
+        if (imgEl) imgEl.style.display = 'none';
+        var fallback = document.getElementById('brand-logo-svg-fallback');
+        if (fallback) fallback.style.display = 'flex';
+      } catch (e) {}
+    }
+
+    function handleLogoImageLoad(imgEl) {
+      try {
+        if (imgEl && imgEl.naturalWidth > 0) {
+          imgEl.style.display = 'block';
+          var fallback = document.getElementById('brand-logo-svg-fallback');
+          if (fallback) fallback.style.display = 'none';
+        } else {
+          handleLogoImageError(imgEl);
+        }
+      } catch (e) {}
+    }
+  </script>
+
+  <style>
+    /* Dark Neon Gaming UI Theme */
+    body {
+      background: radial-gradient(circle at 12% 8%, rgba(6, 182, 212, 0.14), transparent 36%),
+                  radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.15), transparent 38%),
+                  linear-gradient(180deg, #050814 0%, #090f22 100%);
+      color: #e2e8f0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .glass-card {
+      background: rgba(11, 17, 36, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.44);
+      backdrop-filter: blur(12px);
+    }
+
+    .neon-input {
+      background: #060b19;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #f8fafc;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .neon-input:focus {
+      outline: none;
+      border-color: #06b6d4;
+      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.22);
+    }
+
+    .nav-active-glow {
+      background: linear-gradient(135deg, #06b6d4 0%, #7c3aed 100%);
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(6, 182, 212, 0.42);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #070b18; }
+    ::-webkit-scrollbar-thumb { background: #243252; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #384d7a; }
+
+    /* Print Rules: Hide dark UI and cleanly print only the white A4 report or 80mm receipt */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #print-output-root {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-neon-cyan/30 selection:text-white">
+
+  <!-- ==================== PRINT-ONLY ROOT (VISIBLE ONLY DURING BROWSER PRINT) ==================== -->
+  <div id="print-output-root" class="hidden"></div>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="app-shell" class="no-print max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+
+    <!-- ==================== HEADER ==================== -->
+    <header style="position: relative; z-index: 10;" class="glass-card rounded-2xl p-4 sm:p-5 border-b-2 border-b-neon-cyan/50">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <!-- Brand Logo (Click-to-Upload saved in localStorage + Cloud) + Title -->
+        <div class="flex items-center gap-3.5">
+          <input id="logo-upload-input" type="file" accept="image/*" class="hidden" onchange="handleCustomLogoUpload(this)" />
+          <div
+            onclick="document.getElementById('logo-upload-input').click()"
+            title="Click to upload custom logo"
+            class="group relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-void-950 border border-neon-cyan/50 hover:border-neon-pink cursor-pointer flex items-center justify-center overflow-hidden shrink-0 shadow-[0_0_22px_rgba(6,182,212,0.3)] transition"
+          >
+            <img
+              id="brand-logo-img"
+              src="1000206000.png"
+              alt="Respawn Gaming Lounge Logo"
+              onload="handleLogoImageLoad(this)"
+              onerror="handleLogoImageError(this)"
+              class="w-full h-full object-contain p-1"
+            />
+            <!-- Glowing Neon SVG Fallback -->
+            <div id="brand-logo-svg-fallback" style="display: none;" class="w-full h-full items-center justify-center bg-gradient-to-br from-void-950 via-void-900 to-purple-950/70">
+              <svg viewBox="0 0 64 64" class="w-11 h-11 drop-shadow-[0_0_8px_rgba(6,182,212,0.7)]" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="neonGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#06b6d4" />
+                    <stop offset="55%" stop-color="#a855f7" />
+                    <stop offset="100%" stop-color="#ec4899" />
+                  </linearGradient>
+                </defs>
+                <rect x="6" y="16" width="52" height="32" rx="14" stroke="url(#neonGrad)" stroke-width="3.5" fill="#060b19" />
+                <path d="M18 32H26M22 28V36" stroke="#06b6d4" stroke-width="3" stroke-linecap="round" />
+                <circle cx="42" cy="29" r="2.6" fill="#ec4899" />
+                <circle cx="48" cy="35" r="2.6" fill="#eab308" />
+                <path d="M26 11L32 6L38 11" stroke="#a855f7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <!-- Hover Upload Overlay -->
+            <div class="absolute inset-0 bg-black/65 opacity-0 group-hover:opacity-100 flex items-center justify-center text-[10px] font-extrabold text-cyan-200 transition">
+              UPLOAD
+            </div>
+          </div>
+          <div>
+            <h1 class="font-display text-lg sm:text-2xl font-black tracking-wider bg-gradient-to-r from-cyan-300 via-white to-amber-300 bg-clip-text text-transparent">
+              RESPAWN GAMING LOUNGE SALES
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-400 font-medium mt-0.5">
+              LG 11, C-Square 1, E-17/3, Markaz, Islamabad
+            </p>
+          </div>
+        </div>
+
+        <!-- Top Bar Quick Actions + Live Firebase Cloud Sync Badge -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            id="cloud-sync-badge"
+            onclick="openCloudHelpModal()"
+            title="Click to view Firebase Cloud Sync status & Firestore Rules setup"
+            class="px-3 py-2 rounded-xl bg-void-950 border border-neon-cyan/40 text-cyan-300 text-xs font-extrabold tracking-wide flex items-center gap-1.5 cursor-pointer hover:brightness-110 transition"
+          >
+            🔄 Connecting Cloud...
+          </button>
+          <button
+            type="button"
+            onclick="loadSampleDemoData()"
+            class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-purple-500/20 hover:from-amber-500/30 hover:to-purple-500/30 border border-neon-gold/50 text-amber-200 text-xs font-extrabold tracking-wide transition"
+          >
+            ⚡ Load Sample Demo Data (4 Months)
+          </button>
+          <button
+            type="button"
+            onclick="openBackupModal()"
+            class="px-3.5 py-2.5 rounded-xl bg-void-950 hover:bg-void-800 border border-neon-purple/50 text-purple-200 text-xs font-bold tracking-wide transition"
+          >
+            💾 Backup / Restore JSON
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Main Navigation Tabs -->
+      <nav class="mt-4 pt-4 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <button id="tab-btn-daily" type="button" onclick="switchTab('daily')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold tracking-wide transition nav-active-glow">
+          📊 Daily Sales
+        </button>
+        <button id="tab-btn-hours" type="button" onclick="switchTab('hours')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-300 bg-void-950/80 hover:bg-void-800 hover:text-white transition">
+          ⏱️ Hours Sales
+        </button>
+        <button id="tab-btn-graphs" type="button" onclick="switchTab('graphs')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-300 bg-void-950/80 hover:bg-void-800 hover:text-white transition">
+          📈 Graphs &amp; Analytics
+        </button>
+        <button id="tab-btn-overall" type="button" onclick="switchTab('overall')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-300 bg-void-950/80 hover:bg-void-800 hover:text-white transition">
+          🧾 Overall Sales
+        </button>
+      </nav>
+    </header>
+
+    <!-- ========================================================================= -->
+  <!-- MODAL 5: FIREBASE CLOUD PERMISSIONS & SYNC HELPER                         -->
+  <!-- ========================================================================= -->
+  <div
+    id="cloud-help-modal"
+    onclick="if (event.target === this) closeCloudHelpModal()"
+    style="display: none; position: fixed; inset: 0; z-index: 10035; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.82); padding: 16px;"
+    class="backdrop-blur-sm no-print"
+  >
+    <div style="max-height: 90vh; overflow-y: auto;" class="glass-card rounded-2xl w-full max-w-lg p-5 sm:p-6 border border-neon-cyan/60 space-y-4">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <div>
+          <h3 class="font-display text-base font-black text-neon-cyan tracking-wider">☁️ FIREBASE CLOUD SYNC</h3>
+          <p id="cloud-help-status-text" class="text-xs text-slate-400 mt-0.5">Checking connection status...</p>
+        </div>
+        <button type="button" onclick="closeCloudHelpModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-xs font-bold">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
+        <p>
+          If you see <strong class="text-red-300">Missing or insufficient permissions</strong>, your Firebase Firestore Security Rules are currently blocking access. Your data is still safely saved locally in your browser.
+        </p>
+        <p class="font-bold text-white">To enable live Cloud Sync in Firebase Console:</p>
+        <ol class="list-decimal list-inside space-y-1 text-slate-300">
+          <li>Open <strong>Firebase Console</strong> &rarr; select project <strong>ai-my-47388</strong>.</li>
+          <li>Go to <strong>Build &rarr; Firestore Database &rarr; Rules</strong> tab.</li>
+          <li>Replace the rules with the snippet below and click <strong>Publish</strong>.</li>
+          <li>Come back here and click <strong>Retry Cloud Sync</strong>.</li>
+        </ol>
+
+        <div class="relative">
+          <pre id="firestore-rules-snippet" class="bg-void-950 border border-white/15 rounded-xl p-3 text-[11px] font-mono text-cyan-200 overflow-x-auto">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /respawn_lounge/{document=**} {
+      allow read, write: if true;
+    }
+  }
+}</pre>
+          <button
+            type="button"
+            onclick="copyFirestoreRules()"
+            class="mt-2 w-full py-2 px-3 rounded-xl bg-void-950 hover:bg-void-800 border border-neon-cyan/50 text-cyan-200 text-xs font-extrabold transition"
+          >
+            📋 Copy Firestore Rules
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-white/10">
+        <button type="button" onclick="closeCloudHelpModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">Close</button>
+        <button type="button" onclick="retryFirebaseSync()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-neon-cyan to-blue-600 hover:brightness-110 text-white text-xs font-extrabold">🔄 Retry Cloud Sync</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toast-container" style="position: fixed; bottom: 20px; right: 20px; z-index: 10040;" class="flex flex-col gap-2 max-w-sm no-print"></div>
+
+  <!-- ========================================================================= -->
+  <!-- CORE APPLICATION JAVASCRIPT + FIREBASE CLOUD FIRESTORE REAL-TIME SYNC     -->
+  <!-- ========================================================================= -->
+  <script>
+    // ==================== FIREBASE CONFIGURATION & CLOUD SYNC ====================
+    const firebaseConfig = {
+      apiKey: "AIzaSyDEoPDcjhYelacaQc9z6so2n0SMnQ0q8cY",
+      authDomain: "ai-my-47388.firebaseapp.com",
+      projectId: "ai-my-47388",
+      storageBucket: "ai-my-47388.firebasestorage.app",
+      messagingSenderId: "599017237305",
+      appId: "1:599017237305:web:b93dd9d2009659e77a96e8"
+    };
+
+    let db = null;
+    let isFirebaseReady = false;
+    let isCloudPermissionBlocked = false;
+    let isApplyingRemoteSnapshot = false;
+    let cloudUnsubscribers = [];
+    const FIRESTORE_COLLECTION = 'respawn_lounge';
+
+    function setCloudBadge(status, text) {
+      const badge = document.getElementById('cloud-sync-badge');
+      const helpStatus = document.getElementById('cloud-help-status-text');
+      if (helpStatus) helpStatus.textContent = text;
+      if (!badge) return;
+      badge.textContent = text;
+      if (status === 'synced') {
+        badge.className = 'px-3 py-2 rounded-xl bg-emerald-950/70 border border-neon-green/60 text-emerald-300 text-xs font-extrabold tracking-wide flex items-center gap-1.5 cursor-pointer hover:brightness-110 transition';
+      } else if (status === 'syncing') {
+        badge.className = 'px-3 py-2 rounded-xl bg-cyan-950/70 border border-neon-cyan/60 text-cyan-200 text-xs font-extrabold tracking-wide flex items-center gap-1.5 cursor-pointer hover:brightness-110 transition';
+      } else {
+        badge.className = 'px-3 py-2 rounded-xl bg-red-950/70 border border-neon-red/60 text-red-300 text-xs font-extrabold tracking-wide flex items-center gap-1.5 cursor-pointer hover:brightness-110 transition';
+      }
+    }
+
+    function openCloudHelpModal() {
+      const modal = document.getElementById('cloud-help-modal');
+      if (modal) modal.style.display = 'flex';
+    }
+
+    function closeCloudHelpModal() {
+      const modal = document.getElementById('cloud-help-modal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    function copyFirestoreRules() {
+      const pre = document.getElementById('firestore-rules-snippet');
+      if (!pre) return;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = pre.textContent;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Firestore Rules copied! Paste them in Firebase Console > Rules.');
+      } catch (e) {
+        showToast('Could not copy automatically. Please select and copy the rules manually.', 'error');
+      }
+    }
+
+    function detachCloudListeners() {
+      cloudUnsubscribers.forEach(unsub => {
+        try { if (typeof unsub === 'function') unsub(); } catch (e) {}
+      });
+      cloudUnsubscribers = [];
+    }
+
+    function handleFirestoreSyncError(err) {
+      if (err && err.code === 'permission-denied') {
+        if (!isCloudPermissionBlocked) {
+          isCloudPermissionBlocked = true;
+          detachCloudListeners();
+          setCloudBadge('offline', '⚠️ Local Only (Fix Rules)');
+          showToast('Firestore permission denied — running in Local Mode. Click "Local Only (Fix Rules)" in the top bar for setup steps.', 'info');
+        }
+        return;
+      }
+      setCloudBadge('offline', '⚠️ Cloud Offline (Local Mode)');
+    }
+
+    function retryFirebaseSync() {
+      isCloudPermissionBlocked = false;
+      closeCloudHelpModal();
+      initFirebaseSync();
+      showToast('Retrying Firebase Cloud connection...', 'info');
+    }
+
+    function initFirebaseSync() {
+      try {
+        detachCloudListeners();
+        if (typeof firebase === 'undefined' || !firebase.initializeApp) {
+          setCloudBadge('offline', '⚠️ Offline (Local Only)');
+          return;
+        }
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        db = firebase.firestore();
+        isFirebaseReady = true;
+        isCloudPermissionBlocked = false;
+        setCloudBadge('syncing', '🔄 Syncing Cloud...');
+
+        // 1) Real-time listener for Daily Sales
+        const unsubDaily = db.collection(FIRESTORE_COLLECTION).doc('daily_sales').onSnapshot((doc) => {
+          isCloudPermissionBlocked = false;
+          if (doc.exists) {
+            const data = doc.data();
+            if (Array.isArray(data.entries)) {
+              isApplyingRemoteSnapshot = true;
+              dailySales = data.entries
+                .filter(r => r && normalizeDateToISO(r.date))
+                .map(r => ({
+                  id: r.id || uid(),
+                  date: normalizeDateToISO(r.date),
+                  online: Math.max(0, round2(r.online || 0)),
+                  offline: Math.max(0, round2(r.offline || 0)),
+                  notes: String(r.notes || '').trim(),
+                }));
+              try { localStorage.setItem(STORAGE_KEY_DAILY, JSON.stringify(dailySales)); } catch (e) {}
+              syncAll();
+              isApplyingRemoteSnapshot = false;
+            }
+          } else if (dailySales.length > 0) {
+            // First time connecting with existing local data: push local data to Cloud
+            pushToFirestore();
+          }
+          setCloudBadge('synced', '☁️ Cloud Live');
+        }, (err) => {
+          handleFirestoreSyncError(err);
+        });
+
+        // 2) Real-time listener for Hours Sales
+        const unsubHours = db.collection(FIRESTORE_COLLECTION).doc('hours_sales').onSnapshot((doc) => {
+          isCloudPermissionBlocked = false;
+          if (doc.exists) {
+            const data = doc.data();
+            if (Array.isArray(data.customers)) {
+              isApplyingRemoteSnapshot = true;
+              hoursSales = data.customers.map(normalizeCustomer);
+              try { localStorage.setItem(STORAGE_KEY_HOURS, JSON.stringify(hoursSales)); } catch (e) {}
+              syncAll();
+              isApplyingRemoteSnapshot = false;
+            }
+          } else if (hoursSales.length > 0) {
+            pushToFirestore();
+          }
+          setCloudBadge('synced', '☁️ Cloud Live');
+        }, (err) => {
+          handleFirestoreSyncError(err);
+        });
+
+        // 3) Real-time listener for Custom Logo (if stored)
+        const unsubSettings = db.collection(FIRESTORE_COLLECTION).doc('settings').onSnapshot((doc) => {
+          if (doc.exists && doc.data().customLogo) {
+            const logoUrl = doc.data().customLogo;
+            try { localStorage.setItem(STORAGE_KEY_LOGO, logoUrl); } catch (e) {}
+            const img = document.getElementById('brand-logo-img');
+            if (img && img.src !== logoUrl) img.src = logoUrl;
+          }
+        }, () => {});
+
+        cloudUnsubscribers = [unsubDaily, unsubHours, unsubSettings];
+      } catch (e) {
+        setCloudBadge('offline', '⚠️ Offline (Local Only)');
+      }
+    }
+
+    function pushToFirestore() {
+      if (!isFirebaseReady || !db || isApplyingRemoteSnapshot || isCloudPermissionBlocked) return;
+      setCloudBadge('syncing', '🔄 Saving to Cloud...');
+      const nowIso = new Date().toISOString();
+
+      Promise.all([
+        db.collection(FIRESTORE_COLLECTION).doc('daily_sales').set({
+          entries: dailySales,
+          updatedAt: nowIso
+        }),
+        db.collection(FIRESTORE_COLLECTION).doc('hours_sales').set({
+          customers: hoursSales.map(normalizeCustomer),
+          updatedAt: nowIso
+        })
+      ]).then(() => {
+        setCloudBadge('synced', '☁️ Cloud Live');
+      }).catch((err) => {
+        handleFirestoreSyncError(err);
+      });
+    }
+
+    // ==================== STORAGE KEYS & GLOBAL STATE ====================
+    const STORAGE_KEY_DAILY = 'respawn_daily_sales_v3';
+    const STORAGE_KEY_HOURS = 'respawn_hours_sales_v3';
+    const STORAGE_KEY_LOGO = 'respawn_custom_logo_v3';
+    const LOUNGE_NAME = 'RESPAWN GAMING LOUNGE SALES';
+    const LOUNGE_ADDRESS = 'LG 11, C-Square 1, E-17/3, Markaz, Islamabad';
+
+    let dailySales = [];
+    let hoursSales = [];
+
+    let activeTab = 'daily';
+    let dailyMonthFilter = 'all';
+    let activeCustomerId = null;
+    let overallTimeframe = 'all'; // 'all' | 'month' | 'today'
+
+    // Analytics State
+    let secAMonth = '';
+    let secAType = 'bar';
+    let secBRange = 'all';
+    let secBStyle = 'grouped';
+    let secBCustomMonths = new Set();
+    let secCMode = 'revenue';
+
+    // Chart.js Instances
+    let chartSecA = null;
+    let chartSecB = null;
+    let chartSecC = null;
+    let chartSecD = null;
+
+    // Print Preview State
+    let currentPrintPayload = {
+      title: '',
+      subtitle: '',
+      filenameBase: 'Respawn_Report',
+      htmlBody: '',
+      isReceipt80mm: false,
+    };
+
+    // ==================== UTILITIES ====================
+    function uid() {
+      return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+    }
+
+    function round2(n) {
+      const v = Number(n);
+      if (!isFinite(v)) return 0;
+      return Math.round(v * 100) / 100;
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function currentYM() {
+      return todayISO().slice(0, 7);
+    }
+
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatPKR(val) {
+      const n = round2(val);
+      return 'PKR ' + n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+    }
+
+    function formatMonthLabel(ym) {
+      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym || '—';
+      const [y, m] = ym.split('-').map(Number);
+      const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${names[m - 1] || m} ${y}`;
+    }
+
+    function daysUntilDate(isoDate) {
+      if (!isoDate) return null;
+      const t = new Date(todayISO() + 'T00:00:00');
+      const e = new Date(isoDate + 'T00:00:00');
+      return Math.round((e - t) / (1000 * 60 * 60 * 24));
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      const cls = type === 'error'
+        ? 'border-neon-red bg-[#230910] text-red-200'
+        : type === 'info'
+          ? 'border-neon-cyan bg-[#071a26] text-cyan-100'
+          : 'border-neon-green bg-[#072116] text-emerald-100';
+      el.className = `px-4 py-3 rounded-xl border text-xs sm:text-sm font-bold shadow-2xl transition-all duration-300 ${cls}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-modal-title').textContent = title;
+      document.getElementById('confirm-modal-message').textContent = message;
+      const okBtn = document.getElementById('confirm-modal-ok');
+      okBtn.onclick = () => {
+        closeConfirmModal();
+        if (typeof onConfirm === 'function') onConfirm();
+      };
+      document.getElementById('confirm-modal').style.display = 'flex';
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').style.display = 'none';
+    }
+
+    function toggleInputByChk(chkId, inpId) {
+      const chk = document.getElementById(chkId);
+      const inp = document.getElementById(inpId);
+      if (!chk || !inp) return;
+      inp.disabled = !chk.checked;
+      inp.classList.toggle('opacity-45', !chk.checked);
+      if (!chk.checked) inp.value = '0';
+      else inp.focus();
+    }
+
+    // ==================== CUSTOM LOGO PERSISTENCE ====================
+    function initLogo() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_LOGO);
+        const img = document.getElementById('brand-logo-img');
+        if (saved && img) {
+          img.src = saved;
+        }
+      } catch (e) {}
+    }
+
+    function handleCustomLogoUpload(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const dataUrl = e.target.result;
+          localStorage.setItem(STORAGE_KEY_LOGO, dataUrl);
+          const img = document.getElementById('brand-logo-img');
+          if (img) img.src = dataUrl;
+          // Also sync custom logo to Firestore if under 700KB
+          if (isFirebaseReady && db && dataUrl.length < 700000) {
+            db.collection(FIRESTORE_COLLECTION).doc('settings').set({ customLogo: dataUrl }, { merge: true }).catch(() => {});
+          }
+          showToast('Custom logo uploaded & saved!');
+        } catch (err) {
+          showToast('Image too large to save in localStorage.', 'error');
+        } finally {
+          input.value = '';
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetCustomLogo() {
+      try {
+        localStorage.removeItem(STORAGE_KEY_LOGO);
+        const img = document.getElementById('brand-logo-img');
+        if (img) img.src = '1000206000.png';
+        if (isFirebaseReady && db) {
+          db.collection(FIRESTORE_COLLECTION).doc('settings').set({ customLogo: '' }, { merge: true }).catch(() => {});
+        }
+        showToast('Logo reset to default (1000206000.png).', 'info');
+      } catch (e) {}
+    }
+
+    // ==================== CUSTOMER NORMALIZATION & EXPIRY HELPERS ====================
+    function normalizeCustomer(raw) {
+      const c = raw && typeof raw === 'object' ? { ...raw } : {};
+      const sessions = Array.isArray(c.sessions) ? c.sessions.map(s => ({
+        id: s.id || uid(),
+        date: normalizeDateToISO(s.date) || todayISO(),
+        hours: Math.max(0, round2(s.hours || 0)),
+        companion: String(s.companion || '').trim(),
+        notes: String(s.notes || '').trim(),
+      })) : [];
+
+      const topups = Array.isArray(c.topups) ? c.topups.map(t => ({
+        id: t.id || uid(),
+        date: normalizeDateToISO(t.date) || todayISO(),
+        hours: Math.max(0, round2(t.hours || 0)),
+        onlinePaid: Math.max(0, round2(t.onlinePaid || 0)),
+        offlinePaid: Math.max(0, round2(t.offlinePaid || 0)),
+        notes: String(t.notes || '').trim(),
+      })) : [];
+
+      const initialHours = Math.max(0, round2(c.initialHours != null ? c.initialHours : (c.totalHours || 0)));
+      const initialOnline = Math.max(0, round2(c.initialOnline != null ? c.initialOnline : 0));
+      const initialOffline = Math.max(0, round2(c.initialOffline != null ? c.initialOffline : (c.amountPaid != null && c.initialOnline == null ? c.amountPaid : 0)));
+
+      const extraHours = topups.reduce((a, b) => round2(a + b.hours), 0);
+      const totalHours = round2(initialHours + extraHours);
+      const usedHours = sessions.reduce((a, b) => round2(a + b.hours), 0);
+      const onlinePaid = round2(initialOnline + topups.reduce((a, b) => round2(a + b.onlinePaid), 0));
+      const offlinePaid = round2(initialOffline + topups.reduce((a, b) => round2(a + b.offlinePaid), 0));
+      const amountPaid = round2(onlinePaid + offlinePaid);
+
+      return {
+        id: c.id || uid(),
+        name: String(c.name || 'ABC').trim(),
+        game: String(c.game || '').trim(),
+        purchaseDate: normalizeDateToISO(c.purchaseDate) || todayISO(),
+        companion: String(c.companion || '').trim(),
+        initialHours,
+        initialOnline,
+        initialOffline,
+        totalHours,
+        usedHours,
+        onlinePaid,
+        offlinePaid,
+        amountPaid,
+        isMonthly: Boolean(c.isMonthly),
+        expiryDate: normalizeDateToISO(c.expiryDate) || '',
+        sessions,
+        topups,
+      };
+    }
+
+    function getCustomerRemaining(c) {
+      return Math.max(0, round2(Number(c.totalHours || 0) - Number(c.usedHours || 0)));
+    }
+
+    function isCustomerExpired(c) {
+      if (!c || !c.isMonthly || !c.expiryDate) return false;
+      return todayISO() > c.expiryDate;
+    }
+
+    function getCustomerPrimaryStatus(c) {
+      if (isCustomerExpired(c)) return { label: 'EXPIRED', cls: 'bg-neon-red/25 text-red-300 border border-neon-red/70' };
+      if (getCustomerRemaining(c) <= 0) return { label: 'OUT', cls: 'bg-neon-red/20 text-red-300 border border-neon-red/60' };
+      return { label: 'ACTIVE', cls: 'bg-neon-green/20 text-neon-green border border-neon-green/55' };
+    }
+
+    // ==================== PERSISTENCE (LOCAL CACHE + FIREBASE CLOUD) ====================
+    function loadData() {
+      try {
+        const rawD = localStorage.getItem(STORAGE_KEY_DAILY);
+        const rawH = localStorage.getItem(STORAGE_KEY_HOURS);
+        dailySales = rawD ? JSON.parse(rawD) : [];
+        hoursSales = rawH ? JSON.parse(rawH) : [];
+        if (!Array.isArray(dailySales)) dailySales = [];
+        if (!Array.isArray(hoursSales)) hoursSales = [];
+
+        dailySales = dailySales
+          .filter(r => r && normalizeDateToISO(r.date))
+          .map(r => ({
+            id: r.id || uid(),
+            date: normalizeDateToISO(r.date),
+            online: Math.max(0, round2(r.online || 0)),
+            offline: Math.max(0, round2(r.offline || 0)),
+            notes: String(r.notes || '').trim(),
+          }));
+
+        hoursSales = hoursSales.map(normalizeCustomer);
+      } catch (e) {
+        dailySales = [];
+        hoursSales = [];
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY_DAILY, JSON.stringify(dailySales));
+        localStorage.setItem(STORAGE_KEY_HOURS, JSON.stringify(hoursSales));
+      } catch (e) {
+        showToast('Warning: Could not save to localStorage.', 'error');
+      }
+      // Push changes to Firebase Cloud Firestore for live sync across all devices
+      pushToFirestore();
+    }
+
+    // ==================== NAVIGATION & SYNC ====================
+    function switchTab(tab) {
+      activeTab = tab;
+      ['daily', 'hours', 'graphs', 'overall'].forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (sec) sec.classList.toggle('hidden', t !== tab);
+        if (btn) {
+          btn.className = t === tab
+            ? 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold tracking-wide transition nav-active-glow'
+            : 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-300 bg-void-950/80 hover:bg-void-800 hover:text-white transition';
+        }
+      });
+
+      if (tab === 'daily') renderDailyTab();
+      if (tab === 'hours') renderHoursTab();
+      if (tab === 'graphs') renderAllGraphs();
+      if (tab === 'overall') renderOverallTab();
+    }
+
+    function syncAll() {
+      renderDailyTab();
+      renderHoursTab();
+      if (activeTab === 'graphs') renderAllGraphs();
+      renderOverallTab();
+    }
+
+    // ==================== AUTO-DETECT MONTHS ENGINE ====================
+    function getAllDetectedMonths() {
+      const set = new Set();
+      dailySales.forEach(r => { if (r.date && /^\d{4}-\d{2}/.test(r.date)) set.add(r.date.slice(0, 7)); });
+      hoursSales.forEach(c => {
+        if (c.purchaseDate && /^\d{4}-\d{2}/.test(c.purchaseDate)) set.add(c.purchaseDate.slice(0, 7));
+        (c.topups || []).forEach(t => { if (t.date && /^\d{4}-\d{2}/.test(t.date)) set.add(t.date.slice(0, 7)); });
+        (c.sessions || []).forEach(s => { if (s.date && /^\d{4}-\d{2}/.test(s.date)) set.add(s.date.slice(0, 7)); });
+      });
+      return Array.from(set).sort();
+    }
+
+    function getMonthlyStats(ym) {
+      let dailyOnline = 0, dailyOffline = 0, hoursRevenue = 0, hoursSold = 0, hoursUsed = 0;
+
+      dailySales.forEach(r => {
+        if (r.date && r.date.startsWith(ym)) {
+          dailyOnline = round2(dailyOnline + Number(r.online || 0));
+          dailyOffline = round2(dailyOffline + Number(r.offline || 0));
+        }
+      });
+
+      hoursSales.forEach(c => {
+        if (c.purchaseDate && c.purchaseDate.startsWith(ym)) {
+          hoursRevenue = round2(hoursRevenue + Number(c.initialOnline || 0) + Number(c.initialOffline || 0));
+          hoursSold = round2(hoursSold + Number(c.initialHours || 0));
+        }
+        (c.topups || []).forEach(t => {
+          if (t.date && t.date.startsWith(ym)) {
+            hoursRevenue = round2(hoursRevenue + Number(t.onlinePaid || 0) + Number(t.offlinePaid || 0));
+            hoursSold = round2(hoursSold + Number(t.hours || 0));
+          }
+        });
+        (c.sessions || []).forEach(s => {
+          if (s.date && s.date.startsWith(ym)) {
+            hoursUsed = round2(hoursUsed + Number(s.hours || 0));
+          }
+        });
+      });
+
+      const dailyTotal = round2(dailyOnline + dailyOffline);
+      const combinedTotal = round2(dailyTotal + hoursRevenue);
+      return { ym, dailyOnline, dailyOffline, dailyTotal, hoursRevenue, hoursSold, hoursUsed, combinedTotal };
+    }
+
+    // ==================== TAB 1: DAILY SALES ====================
+    function updateDailyLiveTotal() {
+      const on = Math.max(0, Number(document.getElementById('daily-online').value || 0));
+      const off = Math.max(0, Number(document.getElementById('daily-offline').value || 0));
+      document.getElementById('daily-live-total').textContent = formatPKR(round2((isFinite(on) ? on : 0) + (isFinite(off) ? off : 0)));
+    }
+
+    function handleDailySubmit(e) {
+      e.preventDefault();
+      const editId = document.getElementById('daily-edit-id').value;
+      const date = document.getElementById('daily-date').value;
+      const onlineRaw = document.getElementById('daily-online').value;
+      const offlineRaw = document.getElementById('daily-offline').value;
+      const notes = document.getElementById('daily-notes').value.trim();
+
+      if (!date) { showToast('Please select a date.', 'error'); return; }
+
+      const online = Number(onlineRaw);
+      const offline = Number(offlineRaw);
+      if (onlineRaw === '' || offlineRaw === '' || !isFinite(online) || !isFinite(offline) || online < 0 || offline < 0) {
+        showToast('Online and Offline sales must be 0 or any positive number.', 'error');
+        return;
+      }
+
+      if (editId) {
+        const idx = dailySales.findIndex(r => r.id === editId);
+        if (idx !== -1) {
+          dailySales[idx] = { ...dailySales[idx], date, online: round2(online), offline: round2(offline), notes };
+          showToast(`Updated daily entry for ${date}.`);
+        }
+      } else {
+        const existingIdx = dailySales.findIndex(r => r.date === date);
+        if (existingIdx !== -1) {
+          dailySales[existingIdx] = { ...dailySales[existingIdx], online: round2(online), offline: round2(offline), notes };
+          showToast(`Updated existing entry for ${date}.`);
+        } else {
+          dailySales.push({ id: uid(), date, online: round2(online), offline: round2(offline), notes });
+          showToast(`Saved daily entry for ${date} (Total: ${formatPKR(round2(online + offline))}).`);
+        }
+      }
+
+      saveData();
+      resetDailyForm();
+      syncAll();
+    }
+
+    function editDailyEntry(id) {
+      const r = dailySales.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById('daily-edit-id').value = r.id;
+      document.getElementById('daily-date').value = r.date;
+      document.getElementById('daily-online').value = r.online;
+      document.getElementById('daily-offline').value = r.offline;
+      document.getElementById('daily-notes').value = r.notes || '';
+      document.getElementById('daily-form-title').textContent = `EDIT DAILY ENTRY (${r.date})`;
+      document.getElementById('daily-submit-btn').textContent = '✓ Update Entry';
+      document.getElementById('daily-cancel-edit-btn').classList.remove('hidden');
+      updateDailyLiveTotal();
+      document.getElementById('daily-date').focus();
+    }
+
+    function resetDailyForm() {
+      document.getElementById('daily-edit-id').value = '';
+      document.getElementById('daily-date').value = todayISO();
+      document.getElementById('daily-online').value = '';
+      document.getElementById('daily-offline').value = '';
+      document.getElementById('daily-notes').value = '';
+      document.getElementById('daily-form-title').textContent = 'ADD DAILY SALES ENTRY';
+      document.getElementById('daily-submit-btn').textContent = '+ Save Entry';
+      document.getElementById('daily-cancel-edit-btn').classList.add('hidden');
+      updateDailyLiveTotal();
+    }
+
+    function deleteDailyEntry(id) {
+      const r = dailySales.find(x => x.id === id);
+      if (!r) return;
+      openConfirmModal('Delete Daily Entry', `Delete sales entry for ${r.date}?`, () => {
+        dailySales = dailySales.filter(x => x.id !== id);
+        saveData();
+        syncAll();
+        showToast(`Deleted entry for ${r.date}.`, 'info');
+      });
+    }
+
+    function onDailyMonthFilterChange(val) {
+      dailyMonthFilter = val;
+      renderDailyTab();
+    }
+
+    function renderDailyTab() {
+      const months = Array.from(new Set(dailySales.map(r => r.date.slice(0, 7)))).sort().reverse();
+      const sel = document.getElementById('daily-month-filter');
+      if (sel) {
+        sel.innerHTML = `<option value="all">All Months (${months.length})</option>` +
+          months.map(m => `<option value="${esc(m)}">${esc(formatMonthLabel(m))}</option>`).join('');
+        if (dailyMonthFilter !== 'all' && !months.includes(dailyMonthFilter)) dailyMonthFilter = 'all';
+        sel.value = dailyMonthFilter;
+      }
+
+      const filtered = dailySales
+        .filter(r => dailyMonthFilter === 'all' || r.date.startsWith(dailyMonthFilter))
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      let sumOn = 0, sumOff = 0;
+      filtered.forEach(r => { sumOn = round2(sumOn + r.online); sumOff = round2(sumOff + r.offline); });
+      const sumTot = round2(sumOn + sumOff);
+
+      document.getElementById('daily-kpi-online').textContent = formatPKR(sumOn);
+      document.getElementById('daily-kpi-offline').textContent = formatPKR(sumOff);
+      document.getElementById('daily-kpi-total').textContent = formatPKR(sumTot);
+      document.getElementById('daily-kpi-count').textContent = String(filtered.length);
+      document.getElementById('daily-filter-subtitle').textContent = dailyMonthFilter === 'all'
+        ? `Showing all recorded months (${filtered.length} entries)`
+        : `Showing ${formatMonthLabel(dailyMonthFilter)} (${filtered.length} entries)`;
+
+      const tbody = document.getElementById('daily-tbody');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">No daily sales entries found. Add an entry above or click "Import CSV".</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const dayTotal = round2(r.online + r.offline);
+        return `
+          <tr class="hover:bg-white/[0.03]">
+            <td class="py-3 px-4 font-bold text-white whitespace-nowrap">${esc(r.date)}</td>
+            <td class="py-3 px-4 text-right text-neon-cyan font-semibold whitespace-nowrap">${esc(formatPKR(r.online))}</td>
+            <td class="py-3 px-4 text-right text-neon-green font-semibold whitespace-nowrap">${esc(formatPKR(r.offline))}</td>
+            <td class="py-3 px-4 text-right font-display font-extrabold text-neon-gold whitespace-nowrap">${esc(formatPKR(dayTotal))}</td>
+            <td class="py-3 px-4 text-slate-300 max-w-xs truncate">${esc(r.notes || '—')}</td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">
+              <button type="button" onclick="editDailyEntry('${esc(r.id)}')" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 text-xs font-bold mr-1">Edit</button>
+              <button type="button" onclick="deleteDailyEntry('${esc(r.id)}')" class="px-2.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/35 text-red-300 text-xs font-bold">Del</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ==================== TAB 2: HOURS SALES ====================
+    function openAddCustomerModal() {
+      document.getElementById('add-customer-form').reset();
+      document.getElementById('new-cust-date').value = todayISO();
+      document.getElementById('new-cust-game').value = '';
+      document.getElementById('new-chk-online').checked = false;
+      document.getElementById('new-chk-offline').checked = false;
+      toggleInputByChk('new-chk-online', 'new-online-amt');
+      toggleInputByChk('new-chk-offline', 'new-offline-amt');
+      document.getElementById('new-cust-monthly').checked = false;
+      document.getElementById('new-cust-expiry-wrap').classList.add('hidden');
+      document.getElementById('new-cust-expiry').required = false;
+      document.getElementById('add-customer-modal').style.display = 'flex';
+      setTimeout(() => document.getElementById('new-cust-name').focus(), 40);
+    }
+
+    function closeAddCustomerModal() {
+      document.getElementById('add-customer-modal').style.display = 'none';
+    }
+
+    function onNewCustMonthlyToggle() {
+      const checked = document.getElementById('new-cust-monthly').checked;
+      const wrap = document.getElementById('new-cust-expiry-wrap');
+      const expInp = document.getElementById('new-cust-expiry');
+      wrap.classList.toggle('hidden', !checked);
+      expInp.required = checked;
+      if (checked && !expInp.value) {
+        const d = new Date();
+        d.setDate(d.getDate() + 30);
+        expInp.value = d.toISOString().slice(0, 10);
+      }
+    }
+
+    function handleAddCustomerSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-cust-name').value.trim();
+      const game = document.getElementById('new-cust-game').value.trim();
+      const purchaseDate = document.getElementById('new-cust-date').value || todayISO();
+      const initialHours = Number(document.getElementById('new-cust-hours').value);
+      const companion = document.getElementById('new-cust-companion').value.trim();
+
+      const onlineChecked = document.getElementById('new-chk-online').checked;
+      const offlineChecked = document.getElementById('new-chk-offline').checked;
+      const initialOnline = onlineChecked ? Number(document.getElementById('new-online-amt').value) : 0;
+      const initialOffline = offlineChecked ? Number(document.getElementById('new-offline-amt').value) : 0;
+
+      const isMonthly = document.getElementById('new-cust-monthly').checked;
+      const expiryDate = isMonthly ? document.getElementById('new-cust-expiry').value : '';
+
+      if (!name) { showToast('Please enter Customer Name.', 'error'); return; }
+      if (!game) { showToast('Game Name is required — please type it manually.', 'error'); return; }
+      if (!isFinite(initialHours) || initialHours < 0) { showToast('Hours Sold must be 0 or a positive number.', 'error'); return; }
+      if (!isFinite(initialOnline) || initialOnline < 0 || !isFinite(initialOffline) || initialOffline < 0) {
+        showToast('Payments must be 0 or a positive number.', 'error');
+        return;
+      }
+      if (isMonthly && !expiryDate) {
+        showToast('Please pick a Last Date / Expiry Date for Valid Monthly.', 'error');
+        return;
+      }
+
+      const cust = normalizeCustomer({
+        id: uid(),
+        name,
+        game,
+        purchaseDate,
+        companion,
+        initialHours: round2(initialHours),
+        initialOnline: round2(initialOnline),
+        initialOffline: round2(initialOffline),
+        isMonthly,
+        expiryDate,
+        sessions: [],
+        topups: [],
+      });
+
+      hoursSales.push(cust);
+      activeCustomerId = cust.id;
+      saveData();
+      closeAddCustomerModal();
+      syncAll();
+      showToast(`Customer "${cust.name}" (${cust.game}) added!`);
+    }
+
+    function toggleCustomersDropdown(e) {
+      if (e) e.stopPropagation();
+      const menu = document.getElementById('saved-customers-menu');
+      const isHidden = menu.classList.toggle('hidden');
+      if (!isHidden) {
+        renderCustomersDropdownList();
+        const search = document.getElementById('saved-customers-search');
+        if (search) setTimeout(() => search.focus(), 30);
+      }
+    }
+
+    function closeCustomersDropdown() {
+      const menu = document.getElementById('saved-customers-menu');
+      if (menu) menu.classList.add('hidden');
+    }
+
+    function renderCustomersDropdownList() {
+      const listEl = document.getElementById('saved-customers-list');
+      const q = (document.getElementById('saved-customers-search')?.value || '').trim().toLowerCase();
+      const filtered = hoursSales.filter(c =>
+        !q || c.name.toLowerCase().includes(q) || (c.game || '').toLowerCase().includes(q)
+      );
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">No matching customers found.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(c => {
+        const st = getCustomerPrimaryStatus(c);
+        const rem = getCustomerRemaining(c);
+        const selected = c.id === activeCustomerId ? 'bg-neon-cyan/15 border-neon-cyan/65' : 'bg-void-950/90 border-white/10 hover:bg-void-800';
+        return `
+          <button
+            type="button"
+            onclick="selectCustomer('${esc(c.id)}')"
+            style="padding: 12px 14px;"
+            class="w-full text-left rounded-xl border flex items-center justify-between gap-3 transition ${selected}"
+          >
+            <div class="min-w-0">
+              <div class="font-extrabold text-sm text-white truncate">${esc(c.name)}</div>
+              <div class="text-xs text-slate-400 truncate mt-0.5">
+                ${esc(c.game || '—')} &bull; <span class="text-cyan-300 font-semibold">${rem} hrs left</span>
+              </div>
+            </div>
+            <div class="shrink-0 flex items-center gap-1.5">
+              ${c.isMonthly && !isCustomerExpired(c) ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-500/20 text-purple-200 border border-purple-400/50">MONTHLY</span>` : ''}
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${st.cls}">${st.label}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCustomer(id) {
+      activeCustomerId = id;
+      closeCustomersDropdown();
+      const topForm = document.getElementById('ws-topup-form');
+      const topChev = document.getElementById('topup-chevron');
+      if (topForm && !topForm.classList.contains('hidden')) {
+        topForm.classList.add('hidden');
+        if (topChev) topChev.textContent = '▼ Open';
+      }
+      renderHoursTab();
+    }
+
+    function closeCustomerWorkspace() {
+      activeCustomerId = null;
+      renderHoursTab();
+    }
+
+    function toggleTopUpDrawer() {
+      const form = document.getElementById('ws-topup-form');
+      const chev = document.getElementById('topup-chevron');
+      const isHidden = form.classList.toggle('hidden');
+      chev.textContent = isHidden ? '▼ Open' : '▲ Close';
+    }
+
+    function openTopUpForExpiryFix() {
+      const form = document.getElementById('ws-topup-form');
+      const chev = document.getElementById('topup-chevron');
+      if (form.classList.contains('hidden')) {
+        form.classList.remove('hidden');
+        chev.textContent = '▲ Close';
+      }
+      form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const expInp = document.getElementById('topup-expiry-input');
+      if (expInp) setTimeout(() => expInp.focus(), 180);
+    }
+
+    function onTopUpMonthlyToggle() {
+      const checked = document.getElementById('topup-monthly-chk').checked;
+      const inp = document.getElementById('topup-expiry-input');
+      inp.disabled = !checked;
+      inp.classList.toggle('opacity-40', !checked);
+      if (checked && !inp.value) {
+        const d = new Date();
+        d.setDate(d.getDate() + 30);
+        inp.value = d.toISOString().slice(0, 10);
+      }
+    }
+
+    function handleLogSession(e) {
+      e.preventDefault();
+      const idx = hoursSales.findIndex(c => c.id === activeCustomerId);
+      if (idx === -1) return;
+      const cust = normalizeCustomer(hoursSales[idx]);
+
+      if (isCustomerExpired(cust)) {
+        showToast(`EXPIRED — Pass Limit Expired on ${cust.expiryDate}. Extend expiry via Top-Up first.`, 'error');
+        return;
+      }
+
+      const date = document.getElementById('ws-sess-date').value || todayISO();
+      const hrs = round2(Number(document.getElementById('ws-sess-hours').value));
+      const companion = document.getElementById('ws-sess-companion').value.trim();
+      const notes = document.getElementById('ws-sess-note').value.trim();
+      const rem = getCustomerRemaining(cust);
+
+      if (!isFinite(hrs) || hrs <= 0) {
+        showToast('Enter valid hours used (> 0).', 'error');
+        return;
+      }
+      if (hrs > rem) {
+        showToast(`Cannot deduct ${hrs} hrs. Only ${rem} hrs remaining!`, 'error');
+        return;
+      }
+
+      cust.sessions.push({
+        id: uid(),
+        date,
+        hours: hrs,
+        companion: companion || cust.companion || '',
+        notes,
+      });
+
+      hoursSales[idx] = normalizeCustomer(cust);
+      document.getElementById('ws-sess-hours').value = '';
+      document.getElementById('ws-sess-companion').value = '';
+      document.getElementById('ws-sess-note').value = '';
+      saveData();
+      syncAll();
+      showToast(`Logged Session #${hoursSales[idx].sessions.length} (${hrs} hrs) for ${cust.name}.`);
+    }
+
+    function handleTopUpSubmit(e) {
+      e.preventDefault();
+      const idx = hoursSales.findIndex(c => c.id === activeCustomerId);
+      if (idx === -1) return;
+      const cust = normalizeCustomer(hoursSales[idx]);
+
+      const date = document.getElementById('topup-date').value || todayISO();
+      const addHrs = round2(Number(document.getElementById('topup-hours').value));
+      const notes = document.getElementById('topup-note').value.trim();
+      const compUpdate = document.getElementById('topup-companion').value.trim();
+
+      const onChk = document.getElementById('topup-chk-online').checked;
+      const offChk = document.getElementById('topup-chk-offline').checked;
+      const onlinePaid = onChk ? round2(Number(document.getElementById('topup-online-amt').value)) : 0;
+      const offlinePaid = offChk ? round2(Number(document.getElementById('topup-offline-amt').value)) : 0;
+
+      const isMonthly = document.getElementById('topup-monthly-chk').checked;
+      const expiryDate = isMonthly ? document.getElementById('topup-expiry-input').value : '';
+
+      if (!isFinite(addHrs) || addHrs < 0 || !isFinite(onlinePaid) || onlinePaid < 0 || !isFinite(offlinePaid) || offlinePaid < 0) {
+        showToast('Extra hours and payments must be 0 or positive numbers.', 'error');
+        return;
+      }
+      if (isMonthly && !expiryDate) {
+        showToast('Please select a valid Expiry Date for Valid Monthly.', 'error');
+        return;
+      }
+
+      cust.isMonthly = isMonthly;
+      cust.expiryDate = expiryDate;
+      if (compUpdate) cust.companion = compUpdate;
+
+      if (addHrs > 0 || onlinePaid > 0 || offlinePaid > 0 || notes) {
+        cust.topups.push({
+          id: uid(),
+          date,
+          hours: addHrs,
+          onlinePaid,
+          offlinePaid,
+          notes: notes || (isMonthly ? `Pass valid till ${expiryDate}` : 'Hours Top-Up'),
+        });
+      }
+
+      hoursSales[idx] = normalizeCustomer(cust);
+      document.getElementById('topup-hours').value = '0';
+      document.getElementById('topup-note').value = '';
+      document.getElementById('topup-companion').value = '';
+      document.getElementById('topup-chk-online').checked = false;
+      document.getElementById('topup-chk-offline').checked = false;
+      toggleInputByChk('topup-chk-online', 'topup-online-amt');
+      toggleInputByChk('topup-chk-offline', 'topup-offline-amt');
+
+      saveData();
+      syncAll();
+      showToast(`Updated ${cust.name}!` + (isMonthly && !isCustomerExpired(hoursSales[idx]) ? ` Pass unlocked till ${expiryDate}.` : ''));
+    }
+
+    function deleteSessionItem(sessId) {
+      const idx = hoursSales.findIndex(c => c.id === activeCustomerId);
+      if (idx === -1) return;
+      const cust = normalizeCustomer(hoursSales[idx]);
+      openConfirmModal('Delete Session', 'Remove this play session and restore its hours to the customer balance?', () => {
+        cust.sessions = cust.sessions.filter(s => s.id !== sessId);
+        hoursSales[idx] = normalizeCustomer(cust);
+        saveData();
+        syncAll();
+        showToast('Session removed and hours restored.', 'info');
+      });
+    }
+
+    function deleteTopUpItem(topId) {
+      const idx = hoursSales.findIndex(c => c.id === activeCustomerId);
+      if (idx === -1) return;
+      const cust = normalizeCustomer(hoursSales[idx]);
+      openConfirmModal('Delete Top-Up', 'Remove this top-up entry and adjust hours/payment totals?', () => {
+        cust.topups = cust.topups.filter(t => t.id !== topId);
+        hoursSales[idx] = normalizeCustomer(cust);
+        saveData();
+        syncAll();
+        showToast('Top-Up entry removed.', 'info');
+      });
+    }
+
+    function requestDeleteActiveCustomer() {
+      const cust = hoursSales.find(c => c.id === activeCustomerId);
+      if (!cust) return;
+      openConfirmModal('Delete Customer Profile', `Permanently delete "${cust.name}" and all sessions?`, () => {
+        hoursSales = hoursSales.filter(c => c.id !== activeCustomerId);
+        activeCustomerId = null;
+        saveData();
+        syncAll();
+        showToast(`Deleted "${cust.name}".`, 'info');
+      });
+    }
+
+    function renderHoursTab() {
+      hoursSales = hoursSales.map(normalizeCustomer);
+
+      let totalRev = 0, totalSold = 0, totalRem = 0;
+      hoursSales.forEach(c => {
+        totalRev = round2(totalRev + c.amountPaid);
+        totalSold = round2(totalSold + c.totalHours);
+        totalRem = round2(totalRem + getCustomerRemaining(c));
+      });
+
+      document.getElementById('hours-kpi-revenue').textContent = formatPKR(totalRev);
+      document.getElementById('hours-kpi-sold').textContent = `${totalSold} hrs`;
+      document.getElementById('hours-kpi-rem').textContent = `${totalRem} hrs`;
+      document.getElementById('hours-kpi-customers').textContent = String(hoursSales.length);
+      document.getElementById('saved-customers-btn-label').textContent = `Saved Customers (${hoursSales.length})`;
+
+      renderCustomersDropdownList();
+
+      const quickWrap = document.getElementById('hours-quick-cards');
+      if (!hoursSales.length) {
+        quickWrap.innerHTML = `<div class="col-span-full text-center text-xs text-slate-500 py-4">No saved customer profiles yet. Click "+ Add New Customer" or load Sample Demo Data.</div>`;
+      } else {
+        quickWrap.innerHTML = hoursSales.map(c => {
+          const st = getCustomerPrimaryStatus(c);
+          const rem = getCustomerRemaining(c);
+          return `
+            <button
+              type="button"
+              onclick="selectCustomer('${esc(c.id)}')"
+              class="text-left rounded-2xl bg-void-950/90 hover:bg-void-800 border border-white/10 hover:border-neon-cyan/55 p-4 space-y-2 transition"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-display text-base font-black text-white truncate">${esc(c.name)}</span>
+                <div class="flex items-center gap-1">
+                  ${c.isMonthly && !isCustomerExpired(c) ? `<span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-purple-500/20 text-purple-200 border border-purple-400/50">MONTHLY</span>` : ''}
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st.cls}">${st.label}</span>
+                </div>
+              </div>
+              <div class="text-xs text-cyan-300 font-semibold truncate">🎮 ${esc(c.game || '—')}</div>
+              <div class="flex items-center justify-between text-xs text-slate-400 pt-1.5 border-t border-white/10">
+                <span>Remaining: <strong class="${rem <= 0 ? 'text-red-400' : 'text-neon-green'}">${rem} hrs</strong></span>
+                <span>${c.isMonthly ? `Exp: ${esc(c.expiryDate || '—')}` : 'Standard'}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const activeCust = hoursSales.find(c => c.id === activeCustomerId);
+      const emptyEl = document.getElementById('hours-empty-state');
+      const wsEl = document.getElementById('hours-workspace');
+
+      if (!activeCust) {
+        emptyEl.classList.remove('hidden');
+        wsEl.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      wsEl.classList.remove('hidden');
+
+      const st = getCustomerPrimaryStatus(activeCust);
+      const rem = getCustomerRemaining(activeCust);
+      const expired = isCustomerExpired(activeCust);
+
+      document.getElementById('ws-cust-name').textContent = activeCust.name;
+      document.getElementById('ws-cust-game').textContent = activeCust.game || '—';
+      document.getElementById('ws-cust-date').textContent = activeCust.purchaseDate;
+      document.getElementById('ws-cust-companion').textContent = activeCust.companion || 'None';
+
+      const statusBadge = document.getElementById('ws-status-badge');
+      statusBadge.textContent = st.label;
+      statusBadge.className = `px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase ${st.cls}`;
+
+      const mBadge = document.getElementById('ws-monthly-badge');
+      if (activeCust.isMonthly) {
+        mBadge.classList.remove('hidden');
+        if (expired) {
+          mBadge.textContent = `EXPIRED (${activeCust.expiryDate})`;
+          mBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-neon-red/25 text-red-300 border border-neon-red/70';
+        } else {
+          const dLeft = daysUntilDate(activeCust.expiryDate);
+          const leftTxt = dLeft === 0 ? 'Expires Today' : `${dLeft} day(s) left`;
+          mBadge.textContent = `Expires: ${activeCust.expiryDate} (${leftTxt})`;
+          mBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-purple-500/20 text-purple-200 border border-purple-400/55';
+        }
+      } else {
+        mBadge.classList.add('hidden');
+      }
+
+      const expBanner = document.getElementById('ws-expired-banner');
+      const sessControls = ['ws-sess-date', 'ws-sess-hours', 'ws-sess-companion', 'ws-sess-note', 'ws-sess-submit-btn'];
+      if (expired) {
+        expBanner.classList.remove('hidden');
+        document.getElementById('ws-expired-title').textContent = `⛔ EXPIRED — Pass Limit Expired on ${activeCust.expiryDate}`;
+        document.getElementById('ws-sess-helper').textContent = `Locked: Expiry date (${activeCust.expiryDate}) has passed. Extend via Top-Up / Edit Expiry below to resume.`;
+        sessControls.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) { el.disabled = true; el.classList.add('opacity-45', 'cursor-not-allowed'); }
+        });
+      } else {
+        expBanner.classList.add('hidden');
+        document.getElementById('ws-sess-helper').textContent = 'Deduct played hours and record session companion & notes';
+        sessControls.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) { el.disabled = false; el.classList.remove('opacity-45', 'cursor-not-allowed'); }
+        });
+      }
+
+      document.getElementById('ws-out-banner').classList.toggle('hidden', rem > 0 || expired);
+
+      const lastSessHrs = activeCust.sessions.length ? activeCust.sessions[activeCust.sessions.length - 1].hours : 0;
+      const prevUsed = Math.max(0, round2(activeCust.usedHours - lastSessHrs));
+      const prevRem = round2(rem + lastSessHrs);
+
+      document.getElementById('ws-card-prev-rem').textContent = `${prevRem} hrs`;
+      document.getElementById('ws-card-new-rem').textContent = `${rem} hrs`;
+      document.getElementById('ws-card-prev-used').textContent = `${prevUsed} hrs`;
+      document.getElementById('ws-card-new-used').textContent = `${activeCust.usedHours} hrs`;
+      document.getElementById('ws-card-total-bought').textContent = `${activeCust.totalHours} hrs`;
+      document.getElementById('ws-card-total-paid').textContent = formatPKR(activeCust.amountPaid);
+      document.getElementById('ws-card-paid-split').textContent = `On: ${activeCust.onlinePaid} | Off: ${activeCust.offlinePaid}`;
+
+      document.getElementById('ws-sess-date').value = todayISO();
+      document.getElementById('topup-date').value = todayISO();
+      const topChk = document.getElementById('topup-monthly-chk');
+      const topExp = document.getElementById('topup-expiry-input');
+      topChk.checked = Boolean(activeCust.isMonthly);
+      topExp.value = activeCust.expiryDate || '';
+      topExp.disabled = !activeCust.isMonthly;
+      topExp.classList.toggle('opacity-40', !activeCust.isMonthly);
+
+      const sTbody = document.getElementById('ws-sessions-tbody');
+      if (!activeCust.sessions.length) {
+        sTbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">No play sessions logged yet.</td></tr>`;
+      } else {
+        sTbody.innerHTML = activeCust.sessions.map((s, idx) => `
+          <tr class="hover:bg-white/[0.03]">
+            <td class="py-2.5 px-4 font-display font-extrabold text-neon-cyan whitespace-nowrap">Session # ${idx + 1}</td>
+            <td class="py-2.5 px-4 font-semibold text-white whitespace-nowrap">${esc(s.date)}</td>
+            <td class="py-2.5 px-4 text-right font-bold text-neon-green whitespace-nowrap">${s.hours} hrs</td>
+            <td class="py-2.5 px-4 text-purple-300">${esc(s.companion || '—')}</td>
+            <td class="py-2.5 px-4 text-slate-300">${esc(s.notes || '—')}</td>
+            <td class="py-2.5 px-4 text-center">
+              <button type="button" onclick="deleteSessionItem('${esc(s.id)}')" class="px-2 py-1 rounded bg-red-500/20 hover:bg-red-500/35 text-red-300 text-[11px] font-bold">Del</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      const topSec = document.getElementById('ws-topups-section');
+      const topTbody = document.getElementById('ws-topups-tbody');
+      if (activeCust.topups.length) {
+        topSec.classList.remove('hidden');
+        topTbody.innerHTML = activeCust.topups.map(t => `
+          <tr class="hover:bg-white/[0.03]">
+            <td class="py-2 px-3 text-white font-semibold whitespace-nowrap">${esc(t.date)}</td>
+            <td class="py-2 px-3 text-right text-neon-cyan font-bold whitespace-nowrap">+${t.hours} hrs</td>
+            <td class="py-2 px-3 text-right text-neon-gold whitespace-nowrap">${formatPKR(t.onlinePaid)} / ${formatPKR(t.offlinePaid)}</td>
+            <td class="py-2 px-3 text-slate-300">${esc(t.notes || '—')}</td>
+            <td class="py-2 px-3 text-center">
+              <button type="button" onclick="deleteTopUpItem('${esc(t.id)}')" class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 text-[10px] font-bold">Del</button>
+            </td>
+          </tr>
+        `).join('');
+      } else {
+        topSec.classList.add('hidden');
+      }
+    }
+
+    // ==================== TAB 3: GRAPHS & ANALYTICS ====================
+    function destroyChart(inst) {
+      if (inst && typeof inst.destroy === 'function') {
+        try { inst.destroy(); } catch (e) {}
+      }
+    }
+
+    function baseChartOptions(prefix = 'PKR ') {
+      return {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { labels: { color: '#cbd5e1', font: { family: 'Inter', weight: '600', size: 11 } } },
+          tooltip: {
+            backgroundColor: '#0b1124',
+            titleColor: '#ffffff',
+            bodyColor: '#e2e8f0',
+            borderColor: 'rgba(6,182,212,0.5)',
+            borderWidth: 1,
+            callbacks: {
+              label: (ctx) => {
+                const val = ctx.parsed && typeof ctx.parsed.y === 'number' ? ctx.parsed.y : ctx.parsed;
+                return `${ctx.dataset.label}: ${prefix}${round2(val).toLocaleString('en-US')}`;
+              },
+            },
+          },
+        },
+        scales: {
+          x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { color: 'rgba(148,163,184,0.08)' } },
+          y: {
+            beginAtZero: true,
+            ticks: { color: '#94a3b8', font: { size: 11 }, callback: (v) => prefix + Number(v).toLocaleString('en-US') },
+            grid: { color: 'rgba(148,163,184,0.1)' },
+          },
+        },
+      };
+    }
+
+    function renderAllGraphs() {
+      const months = getAllDetectedMonths();
+      document.getElementById('analytics-detected-summary').textContent = months.length
+        ? `Auto-Detected ${months.length} month(s): ${months.map(formatMonthLabel).join(', ')}`
+        : 'Auto-Detect Months Engine: No months detected yet. Add Daily Sales or Hours Sales records.';
+
+      const secASel = document.getElementById('secA-month');
+      secASel.innerHTML = months.length
+        ? months.slice().reverse().map(m => `<option value="${esc(m)}">${esc(formatMonthLabel(m))}</option>`).join('')
+        : `<option value="">No Months</option>`;
+      if (!secAMonth || !months.includes(secAMonth)) secAMonth = months.length ? months[months.length - 1] : '';
+      secASel.value = secAMonth;
+
+      const validCustom = new Set(Array.from(secBCustomMonths).filter(m => months.includes(m)));
+      if (validCustom.size === 0 && months.length > 0) months.forEach(m => validCustom.add(m));
+      secBCustomMonths = validCustom;
+      renderSecBCustomStrip(months);
+
+      const secDSel = document.getElementById('secD-period');
+      const prevD = secDSel.value || 'all';
+      secDSel.innerHTML = `<option value="all">All Time</option>` +
+        months.slice().reverse().map(m => `<option value="${esc(m)}">${esc(formatMonthLabel(m))}</option>`).join('');
+      secDSel.value = (prevD === 'all' || months.includes(prevD)) ? prevD : 'all';
+
+      renderSectionA();
+      renderSectionB();
+      renderSectionC();
+      renderSectionD();
+    }
+
+    function onSecAMonthChange(val) { secAMonth = val; renderSectionA(); }
+    function setSecAType(t) {
+      secAType = t;
+      document.getElementById('secA-type-bar').className = t === 'bar' ? 'px-3 py-1 rounded-lg font-bold nav-active-glow' : 'px-3 py-1 rounded-lg font-bold text-slate-300';
+      document.getElementById('secA-type-line').className = t === 'line' ? 'px-3 py-1 rounded-lg font-bold nav-active-glow' : 'px-3 py-1 rounded-lg font-bold text-slate-300';
+      renderSectionA();
+    }
+
+    function renderSectionA() {
+      destroyChart(chartSecA);
+      if (!secAMonth) {
+        ['online', 'offline', 'hours', 'combined', 'avg'].forEach(k => document.getElementById(`secA-kpi-${k}`).textContent = 'PKR 0');
+        document.getElementById('secA-kpi-days').textContent = '0';
+        document.getElementById('secA-kpi-best').textContent = '—';
+        return;
+      }
+
+      const [year, month] = secAMonth.split('-').map(Number);
+      const totalDays = new Date(year, month, 0).getDate();
+      const dayMap = {};
+      for (let d = 1; d <= totalDays; d++) {
+        const iso = `${secAMonth}-${String(d).padStart(2, '0')}`;
+        dayMap[iso] = { iso, day: String(d).padStart(2, '0'), on: 0, off: 0, hrs: 0, comb: 0 };
+      }
+
+      dailySales.forEach(r => {
+        if (r.date && r.date.startsWith(secAMonth) && dayMap[r.date]) {
+          dayMap[r.date].on = round2(dayMap[r.date].on + r.online);
+          dayMap[r.date].off = round2(dayMap[r.date].off + r.offline);
+        }
+      });
+
+      hoursSales.forEach(c => {
+        if (c.purchaseDate && c.purchaseDate.startsWith(secAMonth) && dayMap[c.purchaseDate]) {
+          dayMap[c.purchaseDate].hrs = round2(dayMap[c.purchaseDate].hrs + c.initialOnline + c.initialOffline);
+        }
+        (c.topups || []).forEach(t => {
+          if (t.date && t.date.startsWith(secAMonth) && dayMap[t.date]) {
+            dayMap[t.date].hrs = round2(dayMap[t.date].hrs + t.onlinePaid + t.offlinePaid);
+          }
+        });
+      });
+
+      const list = Object.values(dayMap).map(x => ({ ...x, comb: round2(x.on + x.off + x.hrs) }));
+      const includeZeros = document.getElementById('secA-chk-zeros').checked;
+      const plotList = includeZeros ? list : list.filter(x => x.comb > 0);
+
+      const mStats = getMonthlyStats(secAMonth);
+      const activeDays = list.filter(x => x.comb > 0).length;
+      const best = list.reduce((b, x) => x.comb > b.comb ? x : b, { day: '—', comb: 0 });
+
+      document.getElementById('secA-kpi-online').textContent = formatPKR(mStats.dailyOnline);
+      document.getElementById('secA-kpi-offline').textContent = formatPKR(mStats.dailyOffline);
+      document.getElementById('secA-kpi-hours').textContent = formatPKR(mStats.hoursRevenue);
+      document.getElementById('secA-kpi-combined').textContent = formatPKR(mStats.combinedTotal);
+      document.getElementById('secA-kpi-avg').textContent = formatPKR(round2(mStats.combinedTotal / (activeDays || 1)));
+      document.getElementById('secA-kpi-days').textContent = `${activeDays} / ${totalDays}`;
+      document.getElementById('secA-kpi-best').textContent = best.comb > 0 ? `Day ${best.day} (${formatPKR(best.comb)})` : '—';
+
+      const datasets = [];
+      if (document.getElementById('secA-chk-online').checked) datasets.push({ label: 'Daily Online', data: plotList.map(x => x.on), backgroundColor: 'rgba(6,182,212,0.78)', borderColor: '#06b6d4', borderWidth: 2, tension: 0.3, borderRadius: 4 });
+      if (document.getElementById('secA-chk-offline').checked) datasets.push({ label: 'Daily Offline', data: plotList.map(x => x.off), backgroundColor: 'rgba(34,197,94,0.78)', borderColor: '#22c55e', borderWidth: 2, tension: 0.3, borderRadius: 4 });
+      if (document.getElementById('secA-chk-hours').checked) datasets.push({ label: 'Hours Sales', data: plotList.map(x => x.hrs), backgroundColor: 'rgba(236,72,153,0.78)', borderColor: '#ec4899', borderWidth: 2, tension: 0.3, borderRadius: 4 });
+      if (document.getElementById('secA-chk-combined').checked) datasets.push({ label: 'Combined Total', data: plotList.map(x => x.comb), backgroundColor: 'rgba(234,179,8,0.68)', borderColor: '#eab308', borderWidth: 2.5, tension: 0.3, borderRadius: 4 });
+
+      chartSecA = new Chart(document.getElementById('chart-secA'), {
+        type: secAType,
+        data: { labels: plotList.map(x => x.day), datasets },
+        options: baseChartOptions('PKR '),
+      });
+    }
+
+    function setSecBRange(range) {
+      secBRange = range;
+      ['all', '2', '4', 'custom'].forEach(r => {
+        const btn = document.getElementById(`secB-range-${r}`);
+        if (btn) btn.className = range === r ? 'px-3 py-1.5 rounded-lg text-xs font-bold nav-active-glow' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 bg-void-950';
+      });
+      document.getElementById('secB-custom-strip').classList.toggle('hidden', range !== 'custom');
+      document.getElementById('secB-custom-strip').classList.toggle('flex', range === 'custom');
+      renderSectionB();
+    }
+
+    function setSecBStyle(st) { secBStyle = st; renderSectionB(); }
+
+    function renderSecBCustomStrip(months) {
+      document.getElementById('secB-custom-strip').innerHTML = months.map(m => `
+        <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-void-900 border border-white/10 cursor-pointer text-slate-200 font-semibold">
+          <input type="checkbox" ${secBCustomMonths.has(m) ? 'checked' : ''} onchange="toggleSecBCustomMonth('${esc(m)}', this.checked)" class="accent-purple-500" />
+          ${esc(formatMonthLabel(m))}
+        </label>
+      `).join('');
+    }
+
+    function toggleSecBCustomMonth(m, checked) {
+      if (checked) secBCustomMonths.add(m);
+      else secBCustomMonths.delete(m);
+      renderSectionB();
+    }
+
+    function getSecBSelectedMonths() {
+      const all = getAllDetectedMonths();
+      if (secBRange === '2') return all.slice(-2);
+      if (secBRange === '4') return all.slice(-4);
+      if (secBRange === 'custom') return all.filter(m => secBCustomMonths.has(m));
+      return all;
+    }
+
+    function renderSectionB() {
+      destroyChart(chartSecB);
+      const selected = getSecBSelectedMonths();
+      const stats = selected.map(getMonthlyStats);
+      const tbody = document.getElementById('secB-tbody');
+
+      if (!stats.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">Select at least one month to compare.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = stats.map((s, idx) => {
+        let momHtml = `<span class="text-slate-400 text-xs">Baseline</span>`;
+        if (idx > 0) {
+          const prev = stats[idx - 1].combinedTotal;
+          const diff = round2(s.combinedTotal - prev);
+          const pct = prev > 0 ? round2((diff / prev) * 100) : (s.combinedTotal > 0 ? 100 : 0);
+          if (diff > 0) momHtml = `<span class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-neon-green/20 text-neon-green">▲ +${pct.toFixed(1)}%</span>`;
+          else if (diff < 0) momHtml = `<span class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-neon-red/20 text-red-300">▼ ${pct.toFixed(1)}%</span>`;
+          else momHtml = `<span class="text-slate-400 text-xs">▬ 0.0%</span>`;
+        }
+        return `
+          <tr class="hover:bg-white/[0.03]">
+            <td class="py-3 px-4 font-bold text-white whitespace-nowrap">${esc(formatMonthLabel(s.ym))}</td>
+            <td class="py-3 px-4 text-right text-neon-cyan whitespace-nowrap">${esc(formatPKR(s.dailyOnline))}</td>
+            <td class="py-3 px-4 text-right text-neon-green whitespace-nowrap">${esc(formatPKR(s.dailyOffline))}</td>
+            <td class="py-3 px-4 text-right text-neon-pink whitespace-nowrap">${esc(formatPKR(s.hoursRevenue))}</td>
+            <td class="py-3 px-4 text-right font-display font-extrabold text-neon-gold whitespace-nowrap">${esc(formatPKR(s.combinedTotal))}</td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">${momHtml}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const isLine = secBStyle === 'line';
+      const opts = baseChartOptions('PKR ');
+      if (secBStyle === 'stacked') { opts.scales.x.stacked = true; opts.scales.y.stacked = true; }
+
+      chartSecB = new Chart(document.getElementById('chart-secB'), {
+        type: isLine ? 'line' : 'bar',
+        data: {
+          labels: stats.map(s => formatMonthLabel(s.ym)),
+          datasets: [
+            { label: 'Daily Online', data: stats.map(s => s.dailyOnline), backgroundColor: 'rgba(6,182,212,0.8)', borderColor: '#06b6d4', borderWidth: 2, tension: 0.3, borderRadius: 5 },
+            { label: 'Daily Offline', data: stats.map(s => s.dailyOffline), backgroundColor: 'rgba(34,197,94,0.8)', borderColor: '#22c55e', borderWidth: 2, tension: 0.3, borderRadius: 5 },
+            { label: 'Hours Sales', data: stats.map(s => s.hoursRevenue), backgroundColor: 'rgba(236,72,153,0.8)', borderColor: '#ec4899', borderWidth: 2, tension: 0.3, borderRadius: 5 },
+          ],
+        },
+        options: opts,
+      });
+    }
+
+    function setSecCMode(mode) {
+      secCMode = mode;
+      document.getElementById('secC-mode-revenue').className = mode === 'revenue' ? 'px-3 py-1 rounded-lg font-bold nav-active-glow' : 'px-3 py-1 rounded-lg font-bold text-slate-300';
+      document.getElementById('secC-mode-hours').className = mode === 'hours' ? 'px-3 py-1 rounded-lg font-bold nav-active-glow' : 'px-3 py-1 rounded-lg font-bold text-slate-300';
+      renderSectionC();
+    }
+
+    function renderSectionC() {
+      destroyChart(chartSecC);
+      const stats = getAllDetectedMonths().map(getMonthlyStats);
+      const tbody = document.getElementById('secC-tbody');
+
+      if (!stats.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">No monthly data detected yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = stats.map(s => {
+        const active = s.hoursRevenue > 0 || s.hoursSold > 0;
+        const badge = active
+          ? `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-neon-pink/20 text-pink-300 border border-pink-400/50">Active Hours Sales</span>`
+          : `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400 border border-slate-600">No Hours Sales (PKR 0)</span>`;
+        return `
+          <tr class="hover:bg-white/[0.03]">
+            <td class="py-3 px-4 font-bold text-white whitespace-nowrap">${esc(formatMonthLabel(s.ym))}</td>
+            <td class="py-3 px-4 text-right font-bold text-neon-pink whitespace-nowrap">${esc(formatPKR(s.hoursRevenue))}</td>
+            <td class="py-3 px-4 text-right text-neon-cyan whitespace-nowrap">${s.hoursSold} hrs</td>
+            <td class="py-3 px-4 text-right text-neon-green whitespace-nowrap">${s.hoursUsed} hrs</td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">${badge}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const datasets = secCMode === 'revenue'
+        ? [{ label: 'Hours Revenue (PKR)', data: stats.map(s => s.hoursRevenue), backgroundColor: 'rgba(236,72,153,0.8)', borderColor: '#ec4899', borderWidth: 2, borderRadius: 6 }]
+        : [
+            { label: 'Hours Sold', data: stats.map(s => s.hoursSold), backgroundColor: 'rgba(6,182,212,0.8)', borderColor: '#06b6d4', borderWidth: 2, borderRadius: 6 },
+            { label: 'Hours Used', data: stats.map(s => s.hoursUsed), backgroundColor: 'rgba(34,197,94,0.8)', borderColor: '#22c55e', borderWidth: 2, borderRadius: 6 },
+          ];
+
+      chartSecC = new Chart(document.getElementById('chart-secC'), {
+        type: 'bar',
+        data: { labels: stats.map(s => formatMonthLabel(s.ym)), datasets },
+        options: baseChartOptions(secCMode === 'revenue' ? 'PKR ' : ''),
+      });
+    }
+
+    function renderSectionD() {
+      destroyChart(chartSecD);
+      const period = document.getElementById('secD-period').value || 'all';
+      document.getElementById('secD-subtitle').textContent = `Period: ${period === 'all' ? 'All Time' : formatMonthLabel(period)}`;
+
+      let on = 0, off = 0, hrs = 0;
+      if (period === 'all') {
+        dailySales.forEach(r => { on = round2(on + r.online); off = round2(off + r.offline); });
+        hoursSales.forEach(c => { hrs = round2(hrs + c.amountPaid); });
+      } else {
+        const s = getMonthlyStats(period);
+        on = s.dailyOnline; off = s.dailyOffline; hrs = s.hoursRevenue;
+      }
+
+      const total = round2(on + off + hrs);
+      const pct = (v) => total > 0 ? `${round2((v / total) * 100)}%` : '0%';
+
+      document.getElementById('secD-breakdown').innerHTML = `
+        <div class="p-3.5 rounded-xl bg-void-950/85 border border-neon-cyan/35 flex items-center justify-between">
+          <span class="text-xs sm:text-sm font-bold text-neon-cyan">Daily Online</span>
+          <span class="font-display text-sm font-black text-white">${esc(formatPKR(on))} <span class="text-xs text-slate-400">(${pct(on)})</span></span>
+        </div>
+        <div class="p-3.5 rounded-xl bg-void-950/85 border border-neon-green/35 flex items-center justify-between">
+          <span class="text-xs sm:text-sm font-bold text-neon-green">Daily Offline</span>
+          <span class="font-display text-sm font-black text-white">${esc(formatPKR(off))} <span class="text-xs text-slate-400">(${pct(off)})</span></span>
+        </div>
+        <div class="p-3.5 rounded-xl bg-void-950/85 border border-neon-pink/35 flex items-center justify-between">
+          <span class="text-xs sm:text-sm font-bold text-neon-pink">Hours Sales</span>
+          <span class="font-display text-sm font-black text-white">${esc(formatPKR(hrs))} <span class="text-xs text-slate-400">(${pct(hrs)})</span></span>
+        </div>
+        <div class="p-3.5 rounded-xl bg-void-900 border border-neon-gold/45 flex items-center justify-between">
+          <span class="text-xs sm:text-sm font-extrabold text-neon-gold uppercase">Total Split</span>
+          <span class="font-display text-base font-black text-neon-gold">${esc(formatPKR(total))}</span>
+        </div>
+      `;
+
+      chartSecD = new Chart(document.getElementById('chart-secD'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Daily Online', 'Daily Offline', 'Hours Sales'],
+          datasets: [{ data: [on, off, hrs], backgroundColor: ['#06b6d4', '#22c55e', '#ec4899'], borderColor: '#070b18', borderWidth: 3 }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1', font: { family: 'Inter', weight: '600', size: 11 } } } },
+        },
+      });
+    }
+
+    // ==================== TAB 4: OVERALL SALES (WITH TIMEFRAME FILTER) ====================
+    function setOverallTimeframe(tf) {
+      overallTimeframe = tf;
+      ['all', 'month', 'today'].forEach(k => {
+        const btn = document.getElementById(`ov-tf-${k}`);
+        if (btn) btn.className = tf === k ? 'px-3.5 py-1.5 rounded-lg font-extrabold nav-active-glow' : 'px-3.5 py-1.5 rounded-lg font-bold text-slate-300';
+      });
+      renderOverallTab();
+    }
+
+    function matchesOverallTimeframe(isoDate) {
+      if (!isoDate) return false;
+      if (overallTimeframe === 'all') return true;
+      if (overallTimeframe === 'month') return isoDate.startsWith(currentYM());
+      if (overallTimeframe === 'today') return isoDate === todayISO();
+      return true;
+    }
+
+    function getOverallTimeframeLabel() {
+      if (overallTimeframe === 'month') return `This Month (${formatMonthLabel(currentYM())})`;
+      if (overallTimeframe === 'today') return `Today (${todayISO()})`;
+      return 'All Time';
+    }
+
+    function getOverallFilteredData() {
+      let dailyOnline = 0, dailyOffline = 0, hoursRev = 0;
+      const feed = [];
+
+      dailySales.forEach(r => {
+        if (!matchesOverallTimeframe(r.date)) return;
+        dailyOnline = round2(dailyOnline + r.online);
+        dailyOffline = round2(dailyOffline + r.offline);
+        feed.push({
+          date: r.date,
+          source: 'Daily Pass',
+          desc: `Online: ${formatPKR(r.online)} | Offline: ${formatPKR(r.offline)}${r.notes ? ' — ' + r.notes : ''}`,
+          amount: round2(r.online + r.offline),
+        });
+      });
+
+      hoursSales.forEach(c => {
+        if (matchesOverallTimeframe(c.purchaseDate)) {
+          const baseAmt = round2(c.initialOnline + c.initialOffline);
+          hoursRev = round2(hoursRev + baseAmt);
+          feed.push({
+            date: c.purchaseDate,
+            source: 'Hours Pass',
+            desc: `${c.name} (${c.game || '—'}) — ${c.initialHours} hrs${c.isMonthly ? ' [Monthly]' : ''}`,
+            amount: baseAmt,
+          });
+        }
+        (c.topups || []).forEach(t => {
+          if (!matchesOverallTimeframe(t.date)) return;
+          const tAmt = round2(t.onlinePaid + t.offlinePaid);
+          hoursRev = round2(hoursRev + tAmt);
+          feed.push({
+            date: t.date,
+            source: 'Hours Pass',
+            desc: `${c.name} Top-Up (+${t.hours} hrs)${t.notes ? ' — ' + t.notes : ''}`,
+            amount: tAmt,
+          });
+        });
+      });
+
+      feed.sort((a, b) => b.date.localeCompare(a.date));
+      const grandTotal = round2(dailyOnline + dailyOffline + hoursRev);
+      return { dailyOnline, dailyOffline, hoursRev, grandTotal, feed };
+    }
+
+    function renderOverallTab() {
+      const data = getOverallFilteredData();
+      const tfLabel = getOverallTimeframeLabel();
+
+      document.getElementById('ov-timeframe-subtitle').textContent = `Showing ${tfLabel} combined Daily Sales & Hours Sales`;
+      document.getElementById('ov-kpi-online').textContent = formatPKR(data.dailyOnline);
+      document.getElementById('ov-kpi-offline').textContent = formatPKR(data.dailyOffline);
+      document.getElementById('ov-kpi-hours').textContent = formatPKR(data.hoursRev);
+      document.getElementById('ov-kpi-grand').textContent = formatPKR(data.grandTotal);
+      document.getElementById('ov-kpi-tx').textContent = String(data.feed.length);
+
+      document.getElementById('rc-timeframe').textContent = tfLabel;
+      document.getElementById('rc-online').textContent = formatPKR(data.dailyOnline);
+      document.getElementById('rc-offline').textContent = formatPKR(data.dailyOffline);
+      document.getElementById('rc-hours').textContent = formatPKR(data.hoursRev);
+      document.getElementById('rc-tx').textContent = String(data.feed.length);
+      document.getElementById('rc-grand').textContent = formatPKR(data.grandTotal);
+
+      const tbody = document.getElementById('overall-tbody');
+      if (!data.feed.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-400">No transactions found for ${esc(tfLabel)}.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = data.feed.map(item => {
+        const badge = item.source === 'Daily Pass'
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-cyan-500/20 text-cyan-300">Daily Pass</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-pink-500/20 text-pink-300">Hours Pass</span>`;
+        return `
+          <tr class="hover:bg-white/[0.03]">
+            <td class="py-2.5 px-4 font-semibold text-white whitespace-nowrap">${esc(item.date)}</td>
+            <td class="py-2.5 px-4 whitespace-nowrap">${badge}</td>
+            <td class="py-2.5 px-4 text-slate-300">${esc(item.desc)}</td>
+            <td class="py-2.5 px-4 text-right font-display font-bold text-neon-gold whitespace-nowrap">${esc(formatPKR(item.amount))}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ==================== CSV IMPORT / EXPORT ENGINE ====================
+    function stripBOM(text) { return String(text || '').replace(/^\uFEFF/, ''); }
+
+    function parseCSV(text) {
+      const clean = stripBOM(text);
+      const firstLine = clean.split(/\r?\n/).find(l => l.trim()) || '';
+      const delim = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
+      const rows = [];
+      let row = [], field = '', inQ = false;
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i], next = clean[i + 1];
+        if (inQ) {
+          if (ch === '"' && next === '"') { field += '"'; i++; }
+          else if (ch === '"') inQ = false;
+          else field += ch;
+        } else {
+          if (ch === '"') inQ = true;
+          else if (ch === delim) { row.push(field.trim()); field = ''; }
+          else if (ch === '\r' && next === '\n') { row.push(field.trim()); rows.push(row); row = []; field = ''; i++; }
+          else if (ch === '\n' || ch === '\r') { row.push(field.trim()); rows.push(row); row = []; field = ''; }
+          else field += ch;
+        }
+      }
+      if (field.length > 0 || row.length > 0) { row.push(field.trim()); rows.push(row); }
+      return rows.filter(r => r.some(c => String(c).trim() !== ''));
+    }
+
+    function parseNumericPKR(val) {
+      if (val == null) return 0;
+      const c = String(val).replace(/PKR|Rs\.?|hrs?|hours?/gi, '').replace(/,/g, '').trim();
+      const n = Number(c);
+      return isFinite(n) && n >= 0 ? round2(n) : 0;
+    }
+
+    function normalizeDateToISO(raw) {
+      if (!raw) return '';
+      const s = String(raw).trim().replace(/^["']|["']$/g, '');
+      if (!s || /^(total|grand\s*total|summary|date)$/i.test(s)) return '';
+      let m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+      if (m) return `${m[1]}-${String(m[2]).padStart(2, '0')}-${String(m[3]).padStart(2, '0')}`;
+      m = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{2,4})$/);
+      if (m) {
+        let a = Number(m[1]), b = Number(m[2]), y = Number(m[3]);
+        if (y < 100) y += 2000;
+        const d = a > 12 ? a : (b > 12 ? b : a);
+        const mo = a > 12 ? b : (b > 12 ? a : b);
+        if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      }
+      return '';
+    }
+
+    function csvEscape(v) {
+      const s = String(v == null ? '' : v);
+      return /[",\n\r;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 200);
+    }
+
+    function exportDailyCSV() {
+      const header = ['Date', 'Online Sales (PKR)', 'Offline Sales (PKR)', 'Total (PKR)', 'Notes'];
+      const sorted = [...dailySales].sort((a, b) => a.date.localeCompare(b.date));
+      const lines = [header.join(',')];
+      sorted.forEach(r => lines.push([r.date, r.online, r.offline, round2(r.online + r.offline), r.notes || ''].map(csvEscape).join(',')));
+      downloadFile('\uFEFF' + lines.join('\r\n'), `Respawn_Daily_Sales_${todayISO()}.csv`, 'text/csv;charset=utf-8;');
+      showToast(`Exported ${sorted.length} Daily Sales rows.`);
+    }
+
+    function importDailyCSV(input) {
+      const file = input?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const rows = parseCSV(e.target.result);
+          if (!rows.length) { showToast('CSV is empty.', 'error'); return; }
+          const first = rows[0].map(h => h.toLowerCase());
+          const hasHeader = first.some(h => /date|online|offline|total/.test(h));
+          const colDate = hasHeader ? Math.max(0, first.findIndex(h => /date/.test(h))) : 0;
+          const colOn = hasHeader ? Math.max(1, first.findIndex(h => /online/.test(h))) : 1;
+          const colOff = hasHeader ? Math.max(2, first.findIndex(h => /offline|cash/.test(h))) : 2;
+          const colNotes = hasHeader ? first.findIndex(h => /note|remark/.test(h)) : 4;
+
+          let count = 0;
+          for (let i = hasHeader ? 1 : 0; i < rows.length; i++) {
+            const r = rows[i];
+            const iso = normalizeDateToISO(r[colDate]);
+            if (!iso) continue;
+            const online = parseNumericPKR(r[colOn]);
+            const offline = parseNumericPKR(r[colOff]);
+            const notes = colNotes >= 0 && r[colNotes] ? r[colNotes] : '';
+            const ex = dailySales.findIndex(x => x.date === iso);
+            if (ex !== -1) dailySales[ex] = { ...dailySales[ex], online, offline, notes: notes || dailySales[ex].notes };
+            else dailySales.push({ id: uid(), date: iso, online, offline, notes });
+            count++;
+          }
+          if (!count) { showToast('No valid Daily Sales rows found in CSV.', 'error'); return; }
+          dailyMonthFilter = 'all';
+          saveData();
+          syncAll();
+          showToast(`Imported ${count} Daily Sales record(s)!`);
+        } catch (err) {
+          showToast('Error importing Daily CSV.', 'error');
+        } finally { input.value = ''; }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportHoursCSV() {
+      const header = ['CustomerName', 'GameName', 'PurchaseDate', 'TotalHours', 'UsedHours', 'RemainingHours', 'OnlinePaid', 'OfflinePaid', 'Companion', 'ValidMonthly', 'ExpiryDate'];
+      const lines = [header.join(',')];
+      hoursSales.map(normalizeCustomer).forEach(c => {
+        lines.push([c.name, c.game, c.purchaseDate, c.totalHours, c.usedHours, getCustomerRemaining(c), c.onlinePaid, c.offlinePaid, c.companion, c.isMonthly ? 'Yes' : 'No', c.expiryDate || ''].map(csvEscape).join(','));
+      });
+      downloadFile('\uFEFF' + lines.join('\r\n'), `Respawn_Hours_Sales_${todayISO()}.csv`, 'text/csv;charset=utf-8;');
+      showToast(`Exported ${hoursSales.length} Hours Sales profiles.`);
+    }
+
+    function importHoursCSV(input) {
+      const file = input?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const rows = parseCSV(e.target.result);
+          if (!rows.length) { showToast('CSV is empty.', 'error'); return; }
+          const first = rows[0].map(h => h.toLowerCase().replace(/\s+/g, ''));
+          const hasHeader = first.some(h => /customer|name|game|hours/.test(h));
+          const idx = (re, def) => { const f = first.findIndex(h => re.test(h)); return f !== -1 ? f : def; };
+
+          const cName = hasHeader ? idx(/customer|name/, 0) : 0;
+          const cGame = hasHeader ? idx(/game/, 1) : 1;
+          const cDate = hasHeader ? idx(/date/, 2) : 2;
+          const cTotal = hasHeader ? idx(/totalhours|hours/, 3) : 3;
+          const cOn = hasHeader ? idx(/online/, 6) : 6;
+          const cOff = hasHeader ? idx(/offline|paid|amount/, 7) : 7;
+          const cComp = hasHeader ? idx(/companion/, 8) : 8;
+          const cMon = hasHeader ? idx(/monthly/, 9) : 9;
+          const cExp = hasHeader ? idx(/expiry|lastdate/, 10) : 10;
+
+          let count = 0;
+          for (let i = hasHeader ? 1 : 0; i < rows.length; i++) {
+            const r = rows[i];
+            const name = String(r[cName] || '').trim();
+            if (!name || /^total$/i.test(name)) continue;
+            const cust = normalizeCustomer({
+              name,
+              game: String(r[cGame] || 'Game A').trim(),
+              purchaseDate: normalizeDateToISO(r[cDate]) || todayISO(),
+              initialHours: parseNumericPKR(r[cTotal]),
+              initialOnline: parseNumericPKR(r[cOn]),
+              initialOffline: parseNumericPKR(r[cOff]),
+              companion: String(r[cComp] || '').trim(),
+              isMonthly: ['yes', 'true', '1', 'monthly'].includes(String(r[cMon] || '').toLowerCase()),
+              expiryDate: normalizeDateToISO(r[cExp]),
+            });
+            hoursSales.push(cust);
+            count++;
+          }
+          if (!count) { showToast('No valid Hours Sales rows found.', 'error'); return; }
+          saveData();
+          syncAll();
+          showToast(`Imported ${count} Hours Sales customer(s)!`);
+        } catch (err) {
+          showToast('Error importing Hours CSV.', 'error');
+        } finally { input.value = ''; }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportOverallCSV() {
+      const data = getOverallFilteredData();
+      const header = ['Date', 'Pass Type', 'Description', 'Amount (PKR)'];
+      const lines = [header.join(',')];
+      data.feed.forEach(item => lines.push([item.date, item.source, item.desc, item.amount].map(csvEscape).join(',')));
+      downloadFile('\uFEFF' + lines.join('\r\n'), `Respawn_Overall_Sales_${todayISO()}.csv`, 'text/csv;charset=utf-8;');
+      showToast(`Exported ${data.feed.length} Overall Sales rows.`);
+    }
+
+    function importOverallCSV(input) {
+      const file = input?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const rows = parseCSV(e.target.result);
+          if (!rows.length) { showToast('CSV is empty.', 'error'); return; }
+          const headerLower = rows[0].map(h => h.toLowerCase());
+          const passIdx = headerLower.findIndex(h => /pass\s*type|source/.test(h));
+          if (passIdx !== -1) {
+            let dCount = 0, hCount = 0;
+            for (let i = 1; i < rows.length; i++) {
+              const r = rows[i];
+              const iso = normalizeDateToISO(r[0]);
+              if (!iso) continue;
+              const typeStr = String(r[passIdx] || '').toLowerCase();
+              const desc = String(r[2] || '');
+              const amt = parseNumericPKR(r[3]);
+              if (typeStr.includes('hour')) {
+                hoursSales.push(normalizeCustomer({ name: desc.split(' ')[0] || 'ABC', game: 'Game A', purchaseDate: iso, initialHours: 10, initialOffline: amt }));
+                hCount++;
+              } else {
+                dailySales.push({ id: uid(), date: iso, online: 0, offline: amt, notes: desc });
+                dCount++;
+              }
+            }
+            saveData();
+            syncAll();
+            showToast(`Overall CSV Imported: ${dCount} Daily Pass & ${hCount} Hours Pass rows!`);
+            input.value = '';
+          } else if (headerLower.some(h => /customer|totalhours/.test(h))) {
+            importHoursCSV(input);
+          } else {
+            importDailyCSV(input);
+          }
+        } catch (err) {
+          showToast('Error importing Overall CSV.', 'error');
+          input.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ==================== BACKUP / RESTORE JSON & SAMPLE DEMO DATA (4 MONTHS) ====================
+    function openBackupModal() { document.getElementById('backup-modal').style.display = 'flex'; }
+    function closeBackupModal() { document.getElementById('backup-modal').style.display = 'none'; }
+
+    function exportBackupJSON() {
+      const payload = { app: LOUNGE_NAME, exportedAt: new Date().toISOString(), dailySales, hoursSales: hoursSales.map(normalizeCustomer) };
+      downloadFile(JSON.stringify(payload, null, 2), `Respawn_Backup_${todayISO()}.json`, 'application/json');
+      showToast('Full JSON Backup downloaded.');
+    }
+
+    function importBackupJSON(input) {
+      const file = input?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.dailySales)) {
+            dailySales = parsed.dailySales.filter(r => r && normalizeDateToISO(r.date)).map(r => ({
+              id: r.id || uid(), date: normalizeDateToISO(r.date), online: Math.max(0, round2(r.online || 0)), offline: Math.max(0, round2(r.offline || 0)), notes: String(r.notes || '').trim(),
+            }));
+          }
+          if (Array.isArray(parsed.hoursSales)) hoursSales = parsed.hoursSales.map(normalizeCustomer);
+          activeCustomerId = null;
+          saveData();
+          syncAll();
+          closeBackupModal();
+          showToast('JSON Backup restored & synced to Cloud!');
+        } catch (err) {
+          showToast('Invalid JSON backup file.', 'error');
+        } finally { input.value = ''; }
+      };
+      reader.readAsText(file);
+    }
+
+    function requestClearAllData() {
+      openConfirmModal('Clear All Data', 'Erase all Daily Sales and Hours Sales from this browser AND Firebase Cloud?', () => {
+        dailySales = [];
+        hoursSales = [];
+        activeCustomerId = null;
+        saveData();
+        syncAll();
+        closeBackupModal();
+        showToast('All local & cloud data cleared.', 'info');
+      });
+    }
+
+    function loadSampleDemoData() {
+      const now = new Date();
+      const getYM = (offset) => {
+        const d = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      };
+      const m1 = getYM(-3), m2 = getYM(-2), m3 = getYM(-1), m4 = getYM(0);
+
+      const futureDate = new Date();
+      futureDate.setDate(futureDate.getDate() + 18);
+      const futureISO = futureDate.toISOString().slice(0, 10);
+
+      const pastDate = new Date();
+      pastDate.setDate(pastDate.getDate() - 4);
+      const pastISO = pastDate.toISOString().slice(0, 10);
+
+      dailySales = [
+        { id: uid(), date: `${m1}-04`, online: 4500, offline: 6200, notes: 'Opening week' },
+        { id: uid(), date: `${m1}-11`, online: 0, offline: 5800, notes: 'Cash only day (0 online)' },
+        { id: uid(), date: `${m1}-18`, online: 7200, offline: 8100, notes: 'Weekend event' },
+        { id: uid(), date: `${m1}-25`, online: 0, offline: 0, notes: 'Zero-sale maintenance day' },
+
+        { id: uid(), date: `${m2}-05`, online: 6800, offline: 7400, notes: 'Regular weekday' },
+        { id: uid(), date: `${m2}-14`, online: 9200, offline: 8900, notes: 'High traffic' },
+        { id: uid(), date: `${m2}-22`, online: 5400, offline: 6100, notes: 'Normal' },
+
+        { id: uid(), date: `${m3}-03`, online: 5100, offline: 4900, notes: 'Quiet week' },
+        { id: uid(), date: `${m3}-15`, online: 6200, offline: 5800, notes: 'Mid-month' },
+        { id: uid(), date: `${m3}-26`, online: 7500, offline: 6400, notes: 'Weekend rush' },
+
+        { id: uid(), date: `${m4}-02`, online: 10500, offline: 9800, notes: 'New season' },
+        { id: uid(), date: `${m4}-09`, online: 11800, offline: 10400, notes: 'Packed lounge' },
+        { id: uid(), date: todayISO(), online: 4200, offline: 5100, notes: 'Today entry' },
+      ];
+
+      hoursSales = [
+        normalizeCustomer({
+          id: uid(),
+          name: 'ABC',
+          game: 'Game A',
+          purchaseDate: `${m4}-02`,
+          companion: 'DEF',
+          initialHours: 50,
+          initialOnline: 6000,
+          initialOffline: 6000,
+          isMonthly: true,
+          expiryDate: futureISO,
+          sessions: [
+            { id: uid(), date: `${m4}-05`, hours: 6, companion: 'DEF', notes: 'PC #2' },
+            { id: uid(), date: `${m4}-10`, hours: 8, companion: 'XYZ', notes: 'PC #2 Squad' },
+          ],
+          topups: [],
+        }),
+        normalizeCustomer({
+          id: uid(),
+          name: 'DEF',
+          game: 'Game B',
+          purchaseDate: `${m2}-10`,
+          companion: 'ABC',
+          initialHours: 40,
+          initialOnline: 4500,
+          initialOffline: 5000,
+          isMonthly: true,
+          expiryDate: pastISO,
+          sessions: [
+            { id: uid(), date: `${m2}-15`, hours: 10, companion: 'ABC', notes: 'PC #5' },
+            { id: uid(), date: `${m2}-24`, hours: 12, companion: '', notes: 'PC #5' },
+          ],
+          topups: [],
+        }),
+        normalizeCustomer({
+          id: uid(),
+          name: 'XYZ',
+          game: 'Game C',
+          purchaseDate: `${m1}-12`,
+          companion: '',
+          initialHours: 30,
+          initialOnline: 0,
+          initialOffline: 7500,
+          isMonthly: false,
+          expiryDate: '',
+          sessions: [
+            { id: uid(), date: `${m1}-18`, hours: 10, companion: 'ABC', notes: 'Console Zone' },
+          ],
+          topups: [],
+        }),
+      ];
+
+      activeCustomerId = null;
+      dailyMonthFilter = 'all';
+      saveData();
+      syncAll();
+      showToast('Loaded 4 Months Sample Demo Data & synced to Cloud!', 'success');
+    }
+
+    // ==================== EXECUTIVE A4 PRINT PREVIEW & 80mm RECEIPT ENGINE ====================
+    function captureChartWhiteBG(canvasId) {
+      try {
+        const src = document.getElementById(canvasId);
+        if (!src || !src.width || !src.height) return '';
+        const off = document.createElement('canvas');
+        off.width = src.width;
+        off.height = src.height;
+        const ctx = off.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, off.width, off.height);
+        ctx.drawImage(src, 0, 0);
+        return off.toDataURL('image/png', 1.0);
+      } catch (e) { return ''; }
+    }
+
+    function chartImageBlockHTML(title, subtitle, dataUrl) {
+      if (!dataUrl) return '';
+      return `
+        <div style="margin-bottom:18px;border:1px solid #cbd5e1;border-radius:8px;padding:12px;background:#ffffff;page-break-inside:avoid;">
+          <div style="font-size:13px;font-weight:800;color:#072852;margin-bottom:2px;">${esc(title)}</div>
+          ${subtitle ? `<div style="font-size:11px;color:#475569;margin-bottom:8px;">${esc(subtitle)}</div>` : ''}
+          <img src="${dataUrl}" alt="${esc(title)}" style="width:100%;max-height:320px;object-fit:contain;display:block;margin:0 auto;border:1px solid #e2e8f0;border-radius:4px;" />
+        </div>
+      `;
+    }
+
+    function buildPrintTableHTML({ heading, headers, rows }) {
+      const ths = headers.map(h =>
+        `<th style="background:#072852;color:${h.gold ? '#e1c06e' : '#ffffff'};padding:8px 10px;text-align:${h.align || 'left'};font-size:11px;border:1px solid #072852;">${esc(h.label)}</th>`
+      ).join('');
+      const trs = rows.length
+        ? rows.map((r, i) => {
+            const bg = i % 2 === 1 ? '#f8fafc' : '#ffffff';
+            const tds = r.map((cell, ci) => {
+              const align = headers[ci] ? (headers[ci].align || 'left') : 'left';
+              const content = (cell && typeof cell === 'object' && 'html' in cell) ? cell.html : esc(cell);
+              return `<td style="padding:7px 10px;text-align:${align};font-size:11px;border:1px solid #cbd5e1;color:#0f172a;background:${bg};">${content}</td>`;
+            }).join('');
+            return `<tr>${tds}</tr>`;
+          }).join('')
+        : `<tr><td colspan="${headers.length}" style="padding:14px;text-align:center;color:#64748b;border:1px solid #cbd5e1;">No records available.</td></tr>`;
+
+      return `
+        <div style="margin-bottom:18px;">
+          ${heading ? `<div style="font-size:13px;font-weight:800;color:#072852;margin-bottom:6px;border-left:4px solid #e1c06e;padding-left:8px;">${esc(heading)}</div>` : ''}
+          <table style="width:100%;border-collapse:collapse;">
+            <thead><tr>${ths}</tr></thead>
+            <tbody>${trs}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function buildExecutiveReportHTML({ title, period, kpis, bodyHtml }) {
+      const kpiHtml = kpis && kpis.length
+        ? `<table style="width:100%;border-collapse:collapse;margin-bottom:18px;"><tr>` +
+          kpis.map(k => `
+            <td style="padding:5px;width:${Math.floor(100 / kpis.length)}%;">
+              <div style="border:1px solid #cbd5e1;border-top:3px solid ${k.color || '#072852'};border-radius:6px;padding:10px;background:#f8fafc;">
+                <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#64748b;">${esc(k.label)}</div>
+                <div style="font-size:14px;font-weight:900;color:#0f172a;margin-top:3px;">${esc(k.value)}</div>
+              </div>
+            </td>
+          `).join('') + `</tr></table>`
+        : '';
+
+      return `
+        <div style="font-family:Inter,Arial,sans-serif;color:#0f172a;">
+          <div style="background:#072852;color:#ffffff;padding:16px 20px;border-bottom:4px solid #e1c06e;border-radius:6px;margin-bottom:16px;">
+            <table style="width:100%;border-collapse:collapse;">
+              <tr>
+                <td>
+                  <div style="font-size:18px;font-weight:900;letter-spacing:1px;color:#e1c06e;">${esc(LOUNGE_NAME)}</div>
+                  <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">${esc(LOUNGE_ADDRESS)}</div>
+                </td>
+                <td style="text-align:right;">
+                  <div style="font-size:14px;font-weight:800;color:#ffffff;">${esc(title)}</div>
+                  <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">Period: ${esc(period)} | Generated: ${esc(todayISO())}</div>
+                </td>
+              </tr>
+            </table>
+          </div>
+          ${kpiHtml}
+          ${bodyHtml}
+          <div style="margin-top:24px;padding-top:12px;border-top:1px solid #cbd5e1;font-size:11px;color:#475569;">
+            <table style="width:100%;border-collapse:collapse;">
+              <tr>
+                <td>Prepared By: Respawn Gaming Lounge Management</td>
+                <td style="text-align:right;">Manager Signature: _______________________</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openPrintPreviewModal(payload) {
+      currentPrintPayload = { ...payload };
+      document.getElementById('print-modal-title').textContent = payload.title || 'PRINT PREVIEW';
+      document.getElementById('print-modal-subtitle').textContent = payload.subtitle || 'Ready for Print / Save PDF, Word (.doc), or Styled Excel (.xls)';
+      const sheet = document.getElementById('print-preview-sheet');
+      sheet.style.maxWidth = payload.isReceipt80mm ? '320px' : '820px';
+      sheet.innerHTML = payload.htmlBody;
+      document.getElementById('print-preview-modal').style.display = 'flex';
+    }
+
+    function closePrintPreviewModal() {
+      document.getElementById('print-preview-modal').style.display = 'none';
+    }
+
+    function triggerBrowserPrint() {
+      const root = document.getElementById('print-output-root');
+      root.innerHTML = currentPrintPayload.isReceipt80mm
+        ? `<div style="width:80mm;margin:0 auto;">${currentPrintPayload.htmlBody}</div>`
+        : currentPrintPayload.htmlBody;
+      window.print();
+    }
+
+    function downloadCurrentAsWord() {
+      const docHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="utf-8"><title>${esc(currentPrintPayload.title)}</title></head>
+        <body style="font-family:Calibri,Arial,sans-serif;background:#ffffff;color:#0f172a;">
+          ${currentPrintPayload.htmlBody}
+        </body></html>
+      `;
+      downloadFile('\uFEFF' + docHtml, `${currentPrintPayload.filenameBase}.doc`, 'application/msword;charset=utf-8');
+      showToast(`Downloaded Word file: ${currentPrintPayload.filenameBase}.doc`);
+    }
+
+    function downloadCurrentAsExcel() {
+      const xlsHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="utf-8"><style>table{border-collapse:collapse;}td,th{border:1px solid #cbd5e1;padding:6px;}</style></head>
+        <body>${currentPrintPayload.htmlBody}</body></html>
+      `;
+      downloadFile('\uFEFF' + xlsHtml, `${currentPrintPayload.filenameBase}.xls`, 'application/vnd.ms-excel;charset=utf-8');
+      showToast(`Downloaded Styled Excel file: ${currentPrintPayload.filenameBase}.xls`);
+    }
+
+    function printDailyReport() {
+      const filtered = dailySales.filter(r => dailyMonthFilter === 'all' || r.date.startsWith(dailyMonthFilter)).sort((a, b) => a.date.localeCompare(b.date));
+      let on = 0, off = 0;
+      filtered.forEach(r => { on = round2(on + r.online); off = round2(off + r.offline); });
+      const tot = round2(on + off);
+
+      const tbl = buildPrintTableHTML({
+        heading: 'Daily Sales Ledger',
+        headers: [
+          { label: 'Date', align: 'left' },
+          { label: 'Online (PKR)', align: 'right' },
+          { label: 'Offline (PKR)', align: 'right' },
+          { label: 'Day Total', align: 'right', gold: true },
+          { label: 'Notes', align: 'left' },
+        ],
+        rows: [
+          ...filtered.map(r => [r.date, formatPKR(r.online), formatPKR(r.offline), { html: `<strong>${esc(formatPKR(round2(r.online + r.offline)))}</strong>` }, r.notes || '—']),
+          [{ html: '<strong>TOTAL</strong>' }, { html: `<strong>${esc(formatPKR(on))}</strong>` }, { html: `<strong>${esc(formatPKR(off))}</strong>` }, { html: `<strong>${esc(formatPKR(tot))}</strong>` }, ''],
+        ],
+      });
+
+      openPrintPreviewModal({
+        title: 'Daily Sales Report',
+        subtitle: dailyMonthFilter === 'all' ? 'All Months' : formatMonthLabel(dailyMonthFilter),
+        filenameBase: `Respawn_Daily_Sales_${todayISO()}`,
+        htmlBody: buildExecutiveReportHTML({
+          title: 'DAILY SALES REPORT',
+          period: dailyMonthFilter === 'all' ? 'All Months' : formatMonthLabel(dailyMonthFilter),
+          kpis: [
+            { label: 'Online Sales', value: formatPKR(on), color: '#06b6d4' },
+            { label: 'Offline Sales', value: formatPKR(off), color: '#22c55e' },
+            { label: 'Combined Total', value: formatPKR(tot), color: '#e1c06e' },
+          ],
+          bodyHtml: tbl,
+        }),
+      });
+    }
+
+    function printSingleCustomerSheet() {
+      const c = hoursSales.find(x => x.id === activeCustomerId);
+      if (!c) return;
+      const st = getCustomerPrimaryStatus(c);
+      const rem = getCustomerRemaining(c);
+
+      const tbl = buildPrintTableHTML({
+        heading: `Session History Sheet — ${c.name} (${c.game || '—'})`,
+        headers: [
+          { label: 'Session #', align: 'left' },
+          { label: 'Date', align: 'left' },
+          { label: 'Hours Used', align: 'right' },
+          { label: 'Companion', align: 'left' },
+          { label: 'Notes', align: 'left' },
+        ],
+        rows: (c.sessions || []).map((s, idx) => [`Session # ${idx + 1}`, s.date, `${s.hours} hrs`, s.companion || '—', s.notes || '—']),
+      });
+
+      openPrintPreviewModal({
+        title: `Customer Sheet — ${c.name}`,
+        subtitle: `${c.game || '—'} | Status: ${st.label}`,
+        filenameBase: `Respawn_Customer_${c.name.replace(/\s+/g, '_')}_${todayISO()}`,
+        htmlBody: buildExecutiveReportHTML({
+          title: `CUSTOMER HOURS SHEET: ${c.name}`,
+          period: c.isMonthly ? `Valid Monthly (Expires: ${c.expiryDate || '—'}) — ${st.label}` : `Standard Pass — ${st.label}`,
+          kpis: [
+            { label: 'Total Bought', value: `${c.totalHours} hrs`, color: '#06b6d4' },
+            { label: 'Hours Used', value: `${c.usedHours} hrs`, color: '#a855f7' },
+            { label: 'Remaining', value: `${rem} hrs`, color: '#22c55e' },
+            { label: 'Total Paid', value: formatPKR(c.amountPaid), color: '#e1c06e' },
+          ],
+          bodyHtml: tbl,
+        }),
+      });
+    }
+
+    function printAllHoursReport() {
+      const list = hoursSales.map(normalizeCustomer);
+      let rev = 0, sold = 0, rem = 0;
+      list.forEach(c => { rev = round2(rev + c.amountPaid); sold = round2(sold + c.totalHours); rem = round2(rem + getCustomerRemaining(c)); });
+
+      const tbl = buildPrintTableHTML({
+        heading: 'All Hours Sales Customers',
+        headers: [
+          { label: 'Customer', align: 'left' },
+          { label: 'Game', align: 'left' },
+          { label: 'Joined', align: 'left' },
+          { label: 'Bought / Used / Rem', align: 'right' },
+          { label: 'Total Paid', align: 'right', gold: true },
+          { label: 'Validity / Status', align: 'center' },
+        ],
+        rows: list.map(c => {
+          const st = getCustomerPrimaryStatus(c);
+          return [
+            c.name, c.game || '—', c.purchaseDate,
+            `${c.totalHours} / ${c.usedHours} / ${getCustomerRemaining(c)} hrs`,
+            formatPKR(c.amountPaid),
+            `${c.isMonthly ? `Monthly (${c.expiryDate || '—'})` : 'Standard'} — ${st.label}`,
+          ];
+        }),
+      });
+
+      openPrintPreviewModal({
+        title: 'All Hours Sales Report',
+        subtitle: `${list.length} Customer Profiles`,
+        filenameBase: `Respawn_All_Hours_Sales_${todayISO()}`,
+        htmlBody: buildExecutiveReportHTML({
+          title: 'HOURS SALES MASTER REPORT',
+          period: 'All Time',
+          kpis: [
+            { label: 'Hours Revenue', value: formatPKR(rev), color: '#ec4899' },
+            { label: 'Hours Sold', value: `${sold} hrs`, color: '#06b6d4' },
+            { label: 'Remaining Balance', value: `${rem} hrs`, color: '#22c55e' },
+          ],
+          bodyHtml: tbl,
+        }),
+      });
+    }
+
+    function printGraphSection(key) {
+      if (key === 'A') {
+        const img = captureChartWhiteBG('chart-secA');
+        const label = secAMonth ? formatMonthLabel(secAMonth) : 'N/A';
+        openPrintPreviewModal({
+          title: `Individual Month Analytics — ${label}`,
+          subtitle: label,
+          filenameBase: `Respawn_Month_Graph_${secAMonth || todayISO()}`,
+          htmlBody: buildExecutiveReportHTML({
+            title: `INDIVIDUAL MONTH ANALYTICS (${label})`,
+            period: label,
+            kpis: [
+              { label: 'Online', value: document.getElementById('secA-kpi-online').textContent, color: '#06b6d4' },
+              { label: 'Offline', value: document.getElementById('secA-kpi-offline').textContent, color: '#22c55e' },
+              { label: 'Hours Sales', value: document.getElementById('secA-kpi-hours').textContent, color: '#ec4899' },
+              { label: 'Combined', value: document.getElementById('secA-kpi-combined').textContent, color: '#e1c06e' },
+            ],
+            bodyHtml: chartImageBlockHTML('Section A — Individual Month Graph', `${label} (${secAType.toUpperCase()})`, img),
+          }),
+        });
+      } else if (key === 'B') {
+        const img = captureChartWhiteBG('chart-secB');
+        const stats = getSecBSelectedMonths().map(getMonthlyStats);
+        const tbl = buildPrintTableHTML({
+          heading: 'Multi-Month Comparison Table',
+          headers: [
+            { label: 'Month', align: 'left' },
+            { label: 'Daily Online', align: 'right' },
+            { label: 'Daily Offline', align: 'right' },
+            { label: 'Hours Sales', align: 'right' },
+            { label: 'Combined Total', align: 'right', gold: true },
+          ],
+          rows: stats.map(s => [formatMonthLabel(s.ym), formatPKR(s.dailyOnline), formatPKR(s.dailyOffline), formatPKR(s.hoursRevenue), { html: `<strong>${esc(formatPKR(s.combinedTotal))}</strong>` }]),
+        });
+        openPrintPreviewModal({
+          title: 'Multi-Month Comparison Analytics',
+          subtitle: `${stats.length} Months Compared`,
+          filenameBase: `Respawn_MultiMonth_Comparison_${todayISO()}`,
+          htmlBody: buildExecutiveReportHTML({
+            title: 'MULTI-MONTH COMPARISON ANALYTICS',
+            period: `${stats.length} Selected Months`,
+            kpis: [],
+            bodyHtml: chartImageBlockHTML('Section B — Multi-Month Comparison', `Style: ${secBStyle}`, img) + tbl,
+          }),
+        });
+      } else if (key === 'C') {
+        const img = captureChartWhiteBG('chart-secC');
+        const stats = getAllDetectedMonths().map(getMonthlyStats);
+        const tbl = buildPrintTableHTML({
+          heading: 'Monthly Hours Sales Breakdown',
+          headers: [
+            { label: 'Month', align: 'left' },
+            { label: 'Hours Revenue', align: 'right', gold: true },
+            { label: 'Hours Sold', align: 'right' },
+            { label: 'Hours Used', align: 'right' },
+            { label: 'Status', align: 'center' },
+          ],
+          rows: stats.map(s => [formatMonthLabel(s.ym), formatPKR(s.hoursRevenue), `${s.hoursSold} hrs`, `${s.hoursUsed} hrs`, (s.hoursRevenue > 0 || s.hoursSold > 0) ? 'Active Hours Sales' : 'No Hours Sales (PKR 0)']),
+        });
+        openPrintPreviewModal({
+          title: 'Hours Sales Monthly Analytics',
+          subtitle: secCMode === 'revenue' ? 'Revenue (PKR)' : 'Hours Sold & Used',
+          filenameBase: `Respawn_Hours_Analytics_${todayISO()}`,
+          htmlBody: buildExecutiveReportHTML({
+            title: 'DEDICATED HOURS SALES MONTHLY ANALYTICS',
+            period: 'All Detected Months',
+            kpis: [],
+            bodyHtml: chartImageBlockHTML('Section C — Hours Sales Monthly Analytics', secCMode === 'revenue' ? 'Revenue (PKR)' : 'Hours Sold & Used', img) + tbl,
+          }),
+        });
+      } else if (key === 'D') {
+        const img = captureChartWhiteBG('chart-secD');
+        const sub = document.getElementById('secD-subtitle').textContent;
+        openPrintPreviewModal({
+          title: 'Revenue Split Analytics',
+          subtitle: sub,
+          filenameBase: `Respawn_Revenue_Split_${todayISO()}`,
+          htmlBody: buildExecutiveReportHTML({
+            title: 'REVENUE SPLIT ANALYTICS',
+            period: sub.replace('Period: ', ''),
+            kpis: [],
+            bodyHtml: chartImageBlockHTML('Section D — Revenue Split Doughnut', sub, img),
+          }),
+        });
+      }
+    }
+
+    function printFullAnalyticsReport() {
+      const imgA = captureChartWhiteBG('chart-secA');
+      const imgB = captureChartWhiteBG('chart-secB');
+      const imgC = captureChartWhiteBG('chart-secC');
+      const imgD = captureChartWhiteBG('chart-secD');
+
+      let on = 0, off = 0, hrs = 0;
+      dailySales.forEach(r => { on = round2(on + r.online); off = round2(off + r.offline); });
+      hoursSales.forEach(c => { hrs = round2(hrs + c.amountPaid); });
+      const grand = round2(on + off + hrs);
+
+      const bodyHtml =
+        chartImageBlockHTML('Section A — Individual Month Graph', secAMonth ? formatMonthLabel(secAMonth) : 'N/A', imgA) +
+        chartImageBlockHTML('Section B — Multi-Month Comparison', `${getSecBSelectedMonths().length} Months`, imgB) +
+        chartImageBlockHTML('Section C — Hours Sales Monthly Analytics', secCMode, imgC) +
+        chartImageBlockHTML('Section D — Revenue Split Doughnut', document.getElementById('secD-subtitle').textContent, imgD);
+
+      openPrintPreviewModal({
+        title: 'Full Analytics Report',
+        subtitle: 'All 4 Charts Included (A4 Executive Layout)',
+        filenameBase: `Respawn_Full_Analytics_${todayISO()}`,
+        htmlBody: buildExecutiveReportHTML({
+          title: 'FULL GRAPHS & ANALYTICS REPORT',
+          period: `${getAllDetectedMonths().length} Detected Months`,
+          kpis: [
+            { label: 'Daily Online', value: formatPKR(on), color: '#06b6d4' },
+            { label: 'Daily Offline', value: formatPKR(off), color: '#22c55e' },
+            { label: 'Hours Sales', value: formatPKR(hrs), color: '#ec4899' },
+            { label: 'Grand Total', value: formatPKR(grand), color: '#e1c06e' },
+          ],
+          bodyHtml,
+        }),
+      });
+    }
+
+    function printMasterReceipt80mm() {
+      const data = getOverallFilteredData();
+      const tfLabel = getOverallTimeframeLabel();
+      const receiptHtml = `
+        <div style="font-family:'Courier New',Courier,monospace;color:#0f172a;border:2px dashed #072852;padding:14px;background:#ffffff;max-width:300px;margin:0 auto;">
+          <div style="text-align:center;border-bottom:2px dashed #64748b;padding-bottom:10px;margin-bottom:10px;">
+            <div style="font-size:15px;font-weight:900;color:#072852;">${esc(LOUNGE_NAME)}</div>
+            <div style="font-size:10px;color:#475569;margin-top:3px;">${esc(LOUNGE_ADDRESS)}</div>
+            <div style="font-size:10px;font-weight:700;color:#0f172a;margin-top:6px;">80mm POS MASTER RECEIPT</div>
+            <div style="font-size:10px;color:#475569;">${esc(tfLabel)} &bull; ${esc(todayISO())}</div>
+          </div>
+
+          <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:10px;">
+            <tr><td style="padding:4px 0;color:#334155;">Daily Online Sales</td><td style="padding:4px 0;text-align:right;font-weight:700;">${esc(formatPKR(data.dailyOnline))}</td></tr>
+            <tr><td style="padding:4px 0;color:#334155;">Daily Offline Sales</td><td style="padding:4px 0;text-align:right;font-weight:700;">${esc(formatPKR(data.dailyOffline))}</td></tr>
+            <tr><td style="padding:4px 0;color:#334155;">Hours Pass Sales</td><td style="padding:4px 0;text-align:right;font-weight:700;">${esc(formatPKR(data.hoursRev))}</td></tr>
+            <tr><td style="padding:6px 0 4px;border-top:1px dashed #94a3b8;color:#334155;">Total Transactions</td><td style="padding:6px 0 4px;border-top:1px dashed #94a3b8;text-align:right;font-weight:700;">${data.feed.length}</td></tr>
+            <tr><td style="padding:8px 0 4px;border-top:2px solid #072852;font-size:13px;font-weight:900;color:#072852;">GRAND TOTAL</td><td style="padding:8px 0 4px;border-top:2px solid #072852;text-align:right;font-size:13px;font-weight:900;color:#072852;">${esc(formatPKR(data.grandTotal))}</td></tr>
+          </table>
+
+          <div style="text-align:center;border-top:2px dashed #64748b;padding-top:8px;font-size:10px;color:#475569;">
+            Thank you for gaming at Respawn!
+          </div>
+        </div>
+      `;
+
+      openPrintPreviewModal({
+        title: '80mm Thermal / POS Master Receipt',
+        subtitle: tfLabel,
+        filenameBase: `Respawn_Receipt_80mm_${todayISO()}`,
+        htmlBody: receiptHtml,
+        isReceipt80mm: true,
+      });
+    }
+
+    function printOverallReport() {
+      const data = getOverallFilteredData();
+      const tfLabel = getOverallTimeframeLabel();
+      const tbl = buildPrintTableHTML({
+        heading: `Combined Transactions (${tfLabel})`,
+        headers: [
+          { label: 'Date', align: 'left' },
+          { label: 'Pass Type', align: 'left' },
+          { label: 'Description', align: 'left' },
+          { label: 'Amount (PKR)', align: 'right', gold: true },
+        ],
+        rows: [
+          ...data.feed.map(f => [f.date, f.source, f.desc, formatPKR(f.amount)]),
+          [{ html: '<strong>GRAND TOTAL</strong>' }, '', `${data.feed.length} transaction(s)`, { html: `<strong>${esc(formatPKR(data.grandTotal))}</strong>` }],
+        ],
+      });
+
+      openPrintPreviewModal({
+        title: 'Overall Sales Master Report',
+        subtitle: tfLabel,
+        filenameBase: `Respawn_Overall_Sales_${todayISO()}`,
+        htmlBody: buildExecutiveReportHTML({
+          title: 'OVERALL SALES MASTER REPORT',
+          period: tfLabel,
+          kpis: [
+            { label: 'Daily Online', value: formatPKR(data.dailyOnline), color: '#06b6d4' },
+            { label: 'Daily Offline', value: formatPKR(data.dailyOffline), color: '#22c55e' },
+            { label: 'Hours Sales', value: formatPKR(data.hoursRev), color: '#ec4899' },
+            { label: 'Grand Total', value: formatPKR(data.grandTotal), color: '#e1c06e' },
+          ],
+          bodyHtml: tbl,
+        }),
+      });
+    }
+
+    // ==================== GLOBAL EVENT LISTENERS & INIT ====================
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('saved-customers-dropdown-wrap');
+      if (wrap && !wrap.contains(e.target)) closeCustomersDropdown();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (document.getElementById('cloud-help-modal').style.display === 'flex') { closeCloudHelpModal(); return; }
+      if (document.getElementById('confirm-modal').style.display === 'flex') { closeConfirmModal(); return; }
+      if (document.getElementById('print-preview-modal').style.display === 'flex') { closePrintPreviewModal(); return; }
+      if (document.getElementById('backup-modal').style.display === 'flex') { closeBackupModal(); return; }
+      if (document.getElementById('add-customer-modal').style.display === 'flex') { closeAddCustomerModal(); return; }
+      if (activeTab === 'hours' && activeCustomerId) { closeCustomerWorkspace(); }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initLogo();
+      loadData();
+      resetDailyForm();
+      syncAll();
+      initFirebaseSync();
+    });
+  </script>
+</body>
+</html>
